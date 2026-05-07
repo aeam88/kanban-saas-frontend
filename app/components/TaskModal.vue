@@ -57,7 +57,6 @@ const handleDelete = async () => {
 <template>
   <div v-if="isOpen" class="modal modal-open">
     <div class="modal-box max-w-3xl p-0 bg-base-100 border border-base-300 shadow-2xl rounded-3xl overflow-hidden">
-      <!-- Modal Header -->
       <div class="bg-base-200/50 px-8 py-6 border-b border-base-300 flex justify-between items-start">
         <div class="space-y-1">
           <div class="flex items-center gap-2">
@@ -82,9 +81,7 @@ const handleDelete = async () => {
       </div>
 
       <div class="grid grid-cols-1 md:grid-cols-3">
-        <!-- Main Content -->
         <div class="md:col-span-2 p-8 space-y-8 h-[60vh] overflow-y-auto">
-          <!-- Description -->
           <section class="space-y-3">
             <div class="flex items-center gap-2 text-sm font-bold text-base-content/70">
               <AlignLeft :size="18" /> Description
@@ -95,8 +92,6 @@ const handleDelete = async () => {
               placeholder="Add a more detailed description..."
             ></textarea>
           </section>
-
-          <!-- Comments -->
           <section class="space-y-4">
             <div class="flex items-center gap-2 text-sm font-bold text-base-content/70">
               <MessageSquare :size="18" /> Activity
@@ -111,8 +106,6 @@ const handleDelete = async () => {
                 <input type="text" placeholder="Write a comment..." class="input input-bordered w-full input-sm bg-base-200/50 border-base-300" />
               </div>
             </div>
-            
-            <!-- Sample Comments -->
             <div v-for="i in 2" :key="i" class="flex gap-4 group">
               <div class="avatar">
                 <div class="w-8 h-8 rounded-lg">
@@ -131,8 +124,6 @@ const handleDelete = async () => {
             </div>
           </section>
         </div>
-
-        <!-- Sidebar Actions -->
         <div class="bg-base-200/30 p-8 border-l border-base-300 space-y-6">
           <div class="space-y-4">
             <h3 class="text-[10px] font-black text-base-content/40 uppercase tracking-widest">Details</h3>

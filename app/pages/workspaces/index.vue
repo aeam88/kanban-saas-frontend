@@ -36,7 +36,6 @@ async function handleCreate() {
 
 <template>
   <div class="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500">
-    <!-- Header Section -->
     <div class="flex flex-col md:flex-row md:items-end justify-between gap-6">
       <div class="space-y-1">
         <h1 class="text-4xl font-black tracking-tight">Your Workspaces</h1>
@@ -50,8 +49,6 @@ async function handleCreate() {
         New Workspace
       </button>
     </div>
-
-    <!-- Toolbar -->
     <div class="flex flex-col sm:flex-row gap-4 items-center justify-between bg-base-100 p-4 rounded-2xl border border-base-300 shadow-sm">
       <div class="relative w-full sm:w-96">
         <Search class="absolute left-4 top-1/2 -translate-y-1/2 text-base-content/40" :size="18" />
@@ -67,8 +64,6 @@ async function handleCreate() {
         <button class="btn btn-ghost btn-sm btn-square opacity-40"><Users :size="18" /></button>
       </div>
     </div>
-
-    <!-- Workspaces Grid -->
     <div v-if="workspaceStore.isLoading" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
       <div v-for="i in 3" :key="i" class="card bg-base-100 border border-base-300 shadow-sm">
         <div class="card-body gap-4">
@@ -125,8 +120,6 @@ async function handleCreate() {
           </div>
         </div>
       </NuxtLink>
-
-      <!-- Empty State / Add New -->
       <div v-if="filteredWorkspaces.length === 0" class="col-span-full py-20 flex flex-col items-center text-center">
         <div class="w-20 h-20 bg-base-300/30 rounded-full flex items-center justify-center text-base-content/20 mb-4">
           <Search :size="40" />
@@ -136,8 +129,6 @@ async function handleCreate() {
         <button @click="isModalOpen = true" class="btn btn-primary btn-outline mt-6">Create your first workspace</button>
       </div>
     </div>
-
-    <!-- Create Workspace Modal -->
     <ClientOnly>
       <div class="modal" :class="{ 'modal-open': isModalOpen }">
         <div class="modal-box bg-base-100 border border-base-300 shadow-2xl p-0 overflow-hidden">

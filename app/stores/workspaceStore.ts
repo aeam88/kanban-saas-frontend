@@ -13,8 +13,7 @@ export const useWorkspaceStore = defineStore('workspace', () => {
     try {
       const response = await api.get('/workspaces');
       console.log('Workspaces response:', response.data);
-      
-      // Handle different response structures
+
       if (Array.isArray(response.data)) {
         workspaces.value = response.data;
       } else if (response.data && Array.isArray(response.data.data)) {
@@ -50,13 +49,12 @@ export const useWorkspaceStore = defineStore('workspace', () => {
         workspace_id: workspaceId,
         ...data
       });
-      
-      // Update local state if active workspace matches
+
       if (activeWorkspace.value && activeWorkspace.value.id === workspaceId) {
         if (!activeWorkspace.value.projects) activeWorkspace.value.projects = [];
         activeWorkspace.value.projects.push(response.data);
       }
-      
+
       return response.data;
     } catch (error) {
       console.error('Failed to create project', error);

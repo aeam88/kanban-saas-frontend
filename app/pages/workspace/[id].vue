@@ -42,15 +42,12 @@ const workspace = computed(() => workspaceStore.activeWorkspace);
 
 <template>
   <div v-if="workspace" class="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500">
-    <!-- Breadcrumbs -->
     <div class="text-sm breadcrumbs text-base-content/50 font-medium">
       <ul>
         <li><NuxtLink to="/workspaces">Workspaces</NuxtLink></li>
         <li class="text-base-content font-bold">{{ workspace.name }}</li>
       </ul>
     </div>
-
-    <!-- Workspace Header -->
     <div class="flex flex-col md:flex-row md:items-center justify-between gap-6 bg-base-100 p-8 rounded-3xl border border-base-300 shadow-sm relative overflow-hidden">
       <div class="absolute top-0 right-0 p-4 opacity-5 pointer-events-none">
         <FolderKanban :size="120" />
@@ -80,9 +77,7 @@ const workspace = computed(() => workspaceStore.activeWorkspace);
       </div>
     </div>
 
-    <!-- Main Grid -->
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
-      <!-- Projects Section -->
       <div class="lg:col-span-2 space-y-6">
         <div class="flex items-center justify-between">
           <h2 class="text-2xl font-black tracking-tight">Active Projects</h2>
@@ -123,8 +118,6 @@ const workspace = computed(() => workspaceStore.activeWorkspace);
           </NuxtLink>
         </div>
       </div>
-
-      <!-- Sidebar / Team -->
       <div class="space-y-6">
         <h2 class="text-2xl font-black tracking-tight">Team Members</h2>
         <div class="bg-base-100 rounded-3xl border border-base-300 overflow-hidden">
@@ -153,8 +146,6 @@ const workspace = computed(() => workspaceStore.activeWorkspace);
         </div>
       </div>
     </div>
-
-    <!-- Create Project Modal -->
     <ClientOnly>
       <div class="modal" :class="{ 'modal-open': isModalOpen }">
         <div class="modal-box bg-base-100 border border-base-300 shadow-2xl p-0 overflow-hidden">
@@ -214,7 +205,6 @@ const workspace = computed(() => workspaceStore.activeWorkspace);
     </ClientOnly>
   </div>
 
-  <!-- Loading State -->
   <div v-else class="flex items-center justify-center min-h-[60vh]">
     <span class="loading loading-spinner loading-lg text-primary"></span>
   </div>

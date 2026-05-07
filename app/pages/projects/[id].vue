@@ -26,7 +26,6 @@ onMounted(() => {
 });
 
 const project = computed(() => boardStore.currentProject);
-const searchQuery = ref('');
 const boardRef = ref();
 const isTaskModalOpen = ref(false);
 const selectedTask = ref<any>(null);
@@ -46,7 +45,6 @@ const createNewTask = () => {
 
 <template>
   <div class="h-[calc(100vh-8rem)] flex flex-col gap-6 animate-in fade-in duration-500">
-    <!-- Board Header -->
     <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
       <div class="flex items-center gap-4">
         <div class="bg-primary/10 text-primary p-3 rounded-2xl">
@@ -87,27 +85,39 @@ const createNewTask = () => {
         </button>
       </div>
     </div>
-
-    <!-- Board Toolbar -->
     <div class="flex flex-wrap items-center justify-between gap-4">
       <div class="flex items-center gap-3">
         <div class="relative">
           <Search class="absolute left-3 top-1/2 -translate-y-1/2 text-base-content/40" :size="16" />
           <input 
-            v-model="searchQuery"
+            v-model="boardStore.searchQuery"
             type="text" 
             placeholder="Search tasks..." 
             class="input input-sm input-bordered w-64 pl-10 bg-base-100/50 border-base-300 focus:border-primary" 
           />
         </div>
         <div class="divider divider-horizontal mx-0"></div>
-        <button class="btn btn-ghost btn-sm gap-2">
-          <Filter :size="14" /> Filter
-        </button>
+        <div class="dropdown">
+          <label tabindex="0" :class="['btn btn-ghost btn-sm gap-2', boardStore.filterPriority ? 'text-primary' : '']">
+            <Filter :size="14" /> {{ boardStore.filterPriority ? `Priority: ${boardStore.filterPriority}` : 'Filter' }}
+          </label>
+          <ul tabindex="0" class="dropdown-content z-[20] menu p-2 shadow-xl bg-base-100 rounded-box w-44 mt-1 border border-base-300">
+            <li><a @click="boardStore.filterPriority = null" :class="{ 'bg-base-200': boardStore.filterPriority === null }">All Priorities</a></li>
+            <li><a @click="boardStore.filterPriority = 'high'" :class="{ 'bg-base-200': boardStore.filterPriority === 'high' }" class="text-error">High Priority</a></li>
+            <li><a @click="boardStore.filterPriority = 'medium'" :class="{ 'bg-base-200': boardStore.filterPriority === 'medium' }" class="text-warning">Medium Priority</a></li>
+            <li><a @click="boardStore.filterPriority = 'low'" :class="{ 'bg-base-200': boardStore.filterPriority === 'low' }" class="text-success">Low Priority</a></li>
+          </ul>
+        </div>
         <div class="dropdown">
           <label tabindex="0" class="btn btn-ghost btn-sm gap-2">
-            Sort by <ChevronRight :size="14" class="rotate-90" />
+            Sort by: <span class="capitalize">{{ boardStore.sortBy }}</span> <ChevronRight :size="14" class="rotate-90" />
           </label>
+          <ul tabindex="0" class="dropdown-content z-[20] menu p-2 shadow-xl bg-base-100 rounded-box w-44 mt-1 border border-base-300">
+            <li><a @click="boardStore.sortBy = 'position'" :class="{ 'bg-base-200': boardStore.sortBy === 'position' }">Default Position</a></li>
+            <li><a @click="boardStore.sortBy = 'priority'" :class="{ 'bg-base-200': boardStore.sortBy === 'priority' }">Priority</a></li>
+            <li><a @click="boardStore.sortBy = 'due_date'" :class="{ 'bg-base-200': boardStore.sortBy === 'due_date' }">Due Date</a></li>
+            <li><a @click="boardStore.sortBy = 'title'" :class="{ 'bg-base-200': boardStore.sortBy === 'title' }">Title</a></li>
+          </ul>
         </div>
       </div>
 
@@ -140,8 +150,6 @@ const createNewTask = () => {
         </button>
       </div>
     </div>
-
-    <!-- The Kanban Board Component -->
     <div class="flex-1 overflow-hidden">
       <template v-if="!boardStore.isLoading">
         <Board 
@@ -168,8 +176,6 @@ const createNewTask = () => {
         </div>
       </div>
     </div>
-
-    <!-- Task Detail Modal -->
     <TaskModal 
       v-if="selectedTask"
       :task="selectedTask"
@@ -180,7 +186,6 @@ const createNewTask = () => {
 </template>
 
 <style scoped>
-/* Page container height adjustment for fixed layout */
 :deep(.max-w-7xl) {
   max-width: 100% !important;
   padding-left: 2rem;

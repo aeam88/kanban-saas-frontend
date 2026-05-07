@@ -26,16 +26,14 @@ const handleCreateColumn = async () => {
 };
 
 const openCreateModal = (boardId?: number | string) => {
-  // If no boardId provided, use the first column's ID
   if (!boardId) {
-    boardId = boardStore.columns[0]?.id;
+    boardId = boardStore.filteredColumns[0]?.id;
   }
   
   if (boardId) {
     activeBoardId.value = boardId;
     isCreateModalOpen.value = true;
   } else {
-    // If we still don't have a boardId, it means there are no columns
     toastStore.warn('Please create at least one list (column) before adding tasks.');
   }
 };
@@ -75,11 +73,10 @@ const handleDeleteColumn = async (column: any) => {
 <template>
   <div class="flex gap-6 overflow-x-auto pb-4 h-[calc(100vh-12rem)] min-h-[500px]">
     <div 
-      v-for="column in boardStore.columns" 
+      v-for="column in boardStore.filteredColumns" 
       :key="column.id" 
       class="flex-none w-80 flex flex-col bg-base-300/50 rounded-2xl border border-base-300 p-3"
     >
-      <!-- Column Header -->
       <div class="flex items-center justify-between mb-4 px-2">
         <div class="flex items-center gap-2">
           <h2 class="font-bold text-sm uppercase tracking-wider text-base-content/70">{{ column.name }}</h2>
@@ -99,8 +96,6 @@ const handleDeleteColumn = async (column: any) => {
           </ul>
         </div>
       </div>
-
-      <!-- Draggable Area -->
       <draggable
         v-model="column.tasks"
         group="tasks"
@@ -109,14 +104,13 @@ const handleDeleteColumn = async (column: any) => {
         ghost-class="opacity-50"
         drag-class="rotate-2"
         animation="200"
+        :disabled="boardStore.isFiltering"
         @change="(evt: any) => onTaskMove(evt, column.id)"
       >
         <template #item="{ element }">
           <TaskCard :task="element" @click="$emit('edit-task', element)" />
         </template>
       </draggable>
-
-      <!-- Add Task Button -->
       <button 
         @click="openCreateModal(column.id)"
         class="btn btn-ghost btn-sm w-full mt-3 gap-2 justify-start opacity-60 hover:opacity-100 border-dashed border-2 border-base-300"
@@ -125,8 +119,6 @@ const handleDeleteColumn = async (column: any) => {
         Add Task
       </button>
     </div>
-
-    <!-- Add Column Placeholder / Form -->
     <div class="flex-none w-80">
       <div v-if="!isAddingColumn" 
         @click="isAddingColumn = true"
@@ -160,7 +152,6 @@ const handleDeleteColumn = async (column: any) => {
     </div>
   </div>
 
-  <!-- Task Creation Modal -->
   <TaskCreateModal 
     v-if="activeBoardId"
     :is-open="isCreateModalOpen" 
@@ -170,7 +161,6 @@ const handleDeleteColumn = async (column: any) => {
 </template>
 
 <style scoped>
-/* Custom scrollbar for columns */
 ::-webkit-scrollbar {
   width: 5px;
 }

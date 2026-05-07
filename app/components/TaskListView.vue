@@ -19,7 +19,6 @@ const priorityClass = (priority?: string) => {
 <template>
   <div class="bg-base-100 rounded-3xl border border-base-300 overflow-hidden shadow-sm">
     <table class="table w-full">
-      <!-- head -->
       <thead class="bg-base-200/50">
         <tr class="border-b border-base-300">
           <th class="text-[10px] font-black uppercase tracking-widest text-base-content/40 py-4 px-6">Task Title</th>
@@ -31,8 +30,7 @@ const priorityClass = (priority?: string) => {
         </tr>
       </thead>
       <tbody class="divide-y divide-base-200">
-        <template v-for="column in boardStore.columns" :key="column.id">
-          <!-- Column Header Row -->
+        <template v-for="column in boardStore.filteredColumns" :key="column.id">
           <tr class="bg-base-200/20">
             <td colspan="6" class="py-2 px-6">
               <div class="flex items-center gap-2">
@@ -41,8 +39,6 @@ const priorityClass = (priority?: string) => {
               </div>
             </td>
           </tr>
-          
-          <!-- Task Rows -->
           <tr 
             v-for="task in column.tasks" 
             :key="task.id" 
@@ -87,13 +83,11 @@ const priorityClass = (priority?: string) => {
             </td>
           </tr>
         </template>
-        
-        <!-- Empty State -->
-        <tr v-if="boardStore.columns.every(c => c.tasks.length === 0)">
+        <tr v-if="boardStore.filteredColumns.every(c => c.tasks.length === 0)">
           <td colspan="6" class="py-20 text-center">
             <div class="flex flex-col items-center gap-2 opacity-30">
               <Tag :size="48" />
-              <p class="font-bold">No tasks found in this project</p>
+              <p class="font-bold">No tasks found matching your criteria</p>
             </div>
           </td>
         </tr>
