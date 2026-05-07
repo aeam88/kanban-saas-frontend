@@ -50,6 +50,6 @@ export interface Task {
   status?: string;
   assignee?: User;
   comments?: any[];
-  tags?: string[]; // Although not in backend model, often useful or stored in json
+  tags?: string[];
   comments_count?: number;
 }

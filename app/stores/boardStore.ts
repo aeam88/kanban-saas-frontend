@@ -21,29 +21,24 @@ export const useBoardStore = defineStore('board', () => {
     }
   }
 
-  // Optimistic Move Task
   async function moveTask(taskId: number | string, fromColumnId: number | string, toColumnId: number | string, newIndex: number) {
-    // 1. Save original state for rollback
     const originalColumns = JSON.parse(JSON.stringify(columns.value));
 
-    // 2. Perform optimistic update
     const fromCol = columns.value.find(c => c.id == fromColumnId);
     const toCol = columns.value.find(c => c.id == toColumnId);
-    
+
     if (!fromCol || !toCol) return;
 
     const taskIndex = fromCol.tasks.findIndex(t => t.id == taskId);
     if (taskIndex === -1) return;
 
-    // Destructure with safety check
     const removedTasks = fromCol.tasks.splice(taskIndex, 1);
     const task = removedTasks[0];
-    
+
     if (!task) return;
 
     toCol.tasks.splice(newIndex, 0, task);
 
-    // 3. Sync with backend
     const api = useApi();
     try {
       await api.patch(`/tasks/${taskId}/move`, {
@@ -51,7 +46,6 @@ export const useBoardStore = defineStore('board', () => {
         position: newIndex,
       });
     } catch (error) {
-      // 4. Rollback on failure
       console.error('Move task failed, rolling back...', error);
       columns.value = originalColumns;
     }
@@ -66,12 +60,10 @@ export const useBoardStore = defineStore('board', () => {
         workspace_id: currentProject.value?.workspace_id,
         ...taskData
       });
-      
-      // Handle responses where the task might be in response.data.data
+
       const newTask = response.data?.data || response.data;
       console.log('Task created successfully:', newTask);
-      
-      // Update local state - Use loose comparison == to handle string/number IDs
+
       const column = columns.value.find(c => c.id == boardId);
       if (column) {
         if (!column.tasks) column.tasks = [];
@@ -80,7 +72,7 @@ export const useBoardStore = defineStore('board', () => {
       } else {
         console.warn('Could not find column to update locally:', boardId);
       }
-      
+
       return newTask;
     } catch (error) {
       console.error('Failed to create task', error);
@@ -94,15 +86,14 @@ export const useBoardStore = defineStore('board', () => {
     if (!projectId) return;
 
     try {
-      const response = await api.post('/boards', { 
+      const response = await api.post('/boards', {
         name,
-        project_id: projectId 
+        project_id: projectId
       });
       const newColumn = response.data?.data || response.data;
-      
-      // Ensure tasks array exists for the new column
+
       if (!newColumn.tasks) newColumn.tasks = [];
-      
+
       columns.value.push(newColumn);
       return newColumn;
     } catch (error) {
@@ -113,11 +104,10 @@ export const useBoardStore = defineStore('board', () => {
 
   async function deleteTask(taskId: number | string, boardId: number | string) {
     const api = useApi();
-    
-    // Optimistic update
+
     const column = columns.value.find(c => c.id == boardId);
     if (!column) return;
-    
+
     const originalTasks = [...column.tasks];
     column.tasks = column.tasks.filter(t => t.id != taskId);
 
@@ -133,14 +123,13 @@ export const useBoardStore = defineStore('board', () => {
 
   async function updateTask(taskId: number | string, boardId: number | string, data: Partial<Task>) {
     const api = useApi();
-    
-    // Optimistic update
+
     const column = columns.value.find(c => c.id == boardId);
     if (!column) return;
-    
+
     const taskIndex = column.tasks.findIndex(t => t.id == taskId);
     if (taskIndex === -1) return;
-    
+
     const originalTask = { ...column.tasks[taskIndex] } as Task;
     column.tasks[taskIndex] = { ...originalTask, ...data } as Task;
 
@@ -156,16 +145,12 @@ export const useBoardStore = defineStore('board', () => {
 
   async function deleteColumn(columnId: number | string) {
     if (!columnId) return;
-    
+
     const api = useApi();
-    
-    // Optimistic update
     const originalColumns = [...columns.value];
     columns.value = columns.value.filter(c => c.id != columnId);
 
     try {
-      // NOTE: According to route:list, DELETE /api/boards/{board} is currently missing on the backend.
-      // This will return 404 until the destroy method is added to BoardController.
       await api.delete(`/boards/${columnId}`);
       console.log('Column deleted successfully:', columnId);
     } catch (error) {
@@ -175,10 +160,54 @@ export const useBoardStore = defineStore('board', () => {
     }
   }
 
+  const searchQuery = ref('');
+  const filterPriority = ref<string | null>(null);
+  const sortBy = ref<'position' | 'priority' | 'due_date' | 'title'>('position');
+
+  const isFiltering = computed(() => {
+    return searchQuery.value !== '' || filterPriority.value !== null || sortBy.value !== 'position';
+  });
+
+  const filteredColumns = computed(() => {
+    return columns.value.map(column => ({
+      ...column,
+      tasks: [...column.tasks]
+        .filter(task => {
+          const matchesSearch = task.title.toLowerCase().includes(searchQuery.value.toLowerCase()) ||
+            (task.description?.toLowerCase().includes(searchQuery.value.toLowerCase()) ?? false);
+          const matchesPriority = !filterPriority.value || task.priority === filterPriority.value;
+          return matchesSearch && matchesPriority;
+        })
+        .sort((a, b) => {
+          if (sortBy.value === 'title') return a.title.localeCompare(b.title);
+
+          if (sortBy.value === 'priority') {
+            const priorities: Record<string, number> = { high: 3, medium: 2, low: 1 };
+            const pA = a.priority ? priorities[a.priority.toLowerCase()] || 0 : 0;
+            const pB = b.priority ? priorities[b.priority.toLowerCase()] || 0 : 0;
+            return pB - pA;
+          }
+
+          if (sortBy.value === 'due_date') {
+            if (!a.due_date) return 1;
+            if (!b.due_date) return -1;
+            return new Date(a.due_date).getTime() - new Date(b.due_date).getTime();
+          }
+
+          return a.position - b.position;
+        })
+    }));
+  });
+
   return {
     currentProject,
     columns,
     isLoading,
+    searchQuery,
+    filterPriority,
+    sortBy,
+    isFiltering,
+    filteredColumns,
     fetchProjectBoard,
     moveTask,
     createTask,

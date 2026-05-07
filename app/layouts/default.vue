@@ -7,7 +7,6 @@ const auth = useAuthStore();
 
 <template>
   <div class="min-h-screen bg-base-200 font-sans">
-    <!-- Navbar -->
     <div class="navbar bg-base-100 shadow-sm px-4 lg:px-8 border-b border-base-300 sticky top-0 z-50">
       <div class="flex-1">
         <NuxtLink to="/" class="flex items-center gap-2 group">
@@ -47,19 +46,14 @@ const auth = useAuthStore();
         </ClientOnly>
       </div>
     </div>
-
-    <!-- Main Content -->
     <main class="max-w-7xl mx-auto p-4 lg:p-8">
       <slot />
     </main>
-
-    <!-- Global Toast Container (DaisyUI alerts) -->
     <ToastContainer />
   </div>
 </template>
 
 <style>
-/* Smooth transitions */
 .page-enter-active,
 .page-leave-active {
   transition: all 0.2s;

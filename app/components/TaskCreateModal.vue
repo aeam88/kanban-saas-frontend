@@ -60,7 +60,6 @@ const handleSubmit = async () => {
 <template>
   <div v-if="isOpen" class="modal modal-open">
     <div class="modal-box max-w-lg p-0 bg-base-100 border border-base-300 shadow-2xl rounded-3xl overflow-hidden animate-in zoom-in duration-300">
-      <!-- Modal Header -->
       <div class="bg-base-200/50 px-8 py-6 border-b border-base-300 flex justify-between items-center">
         <h2 class="text-xl font-black tracking-tight flex items-center gap-2">
           <div class="w-2 h-6 bg-primary rounded-full"></div>
@@ -70,15 +69,11 @@ const handleSubmit = async () => {
           <X :size="20" />
         </button>
       </div>
-
-      <!-- Form Content -->
       <div class="p-8 space-y-6">
-        <!-- Error Alert -->
         <BaseAlert v-if="error" type="error">
           {{ error }}
         </BaseAlert>
 
-        <!-- Title Input -->
         <div class="space-y-2">
           <label class="text-[10px] font-black text-base-content/40 uppercase tracking-widest flex items-center gap-2 px-1">
             <Type :size="12" /> Task Title
@@ -93,7 +88,6 @@ const handleSubmit = async () => {
           />
         </div>
 
-        <!-- Description Input -->
         <div class="space-y-2">
           <label class="text-[10px] font-black text-base-content/40 uppercase tracking-widest flex items-center gap-2 px-1">
             <AlignLeft :size="12" /> Description (Optional)
@@ -105,7 +99,6 @@ const handleSubmit = async () => {
           ></textarea>
         </div>
 
-        <!-- Priority Selection -->
         <div class="space-y-2">
           <label class="text-[10px] font-black text-base-content/40 uppercase tracking-widest flex items-center gap-2 px-1">
             <Flag :size="12" /> Priority

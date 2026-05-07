@@ -5,7 +5,6 @@ import { ChevronLeft, ChevronRight, Calendar as CalendarIcon } from 'lucide-vue-
 const boardStore = useBoardStore();
 defineEmits(['edit-task']);
 
-// Basic calendar logic
 const today = new Date();
 const currentMonth = ref(today.getMonth());
 const currentYear = ref(today.getFullYear());
@@ -41,7 +40,6 @@ const getTaskPosition = (task: any) => {
   if (dueDate.getMonth() !== currentMonth.value || dueDate.getFullYear() !== currentYear.value) return null;
   
   const day = dueDate.getDate();
-  // We assume a 100px width per day in our grid
   const left = (day - 1) * 120; 
   return { left: `${left}px`, width: '110px' };
 };
@@ -67,7 +65,6 @@ const prevMonth = () => {
 
 <template>
   <div class="flex flex-col h-full bg-base-100 rounded-3xl border border-base-300 overflow-hidden shadow-sm">
-    <!-- Timeline Header -->
     <div class="bg-base-200/50 p-4 border-b border-base-300 flex items-center justify-between">
       <div class="flex items-center gap-4">
         <h3 class="font-black text-lg tracking-tight">{{ monthNames[currentMonth] }} {{ currentYear }}</h3>
@@ -82,10 +79,7 @@ const prevMonth = () => {
         All project tasks
       </div>
     </div>
-
-    <!-- Timeline Grid Container -->
     <div class="flex-1 overflow-auto relative bg-base-100 scrollbar-thin">
-      <!-- Days Header -->
       <div class="flex sticky top-0 z-20 bg-base-100 border-b border-base-300">
         <div 
           v-for="date in dates" 
@@ -98,15 +92,10 @@ const prevMonth = () => {
           </span>
         </div>
       </div>
-
-      <!-- Task Content -->
       <div class="relative py-8 min-h-[400px]">
-        <!-- Vertical Grid Lines -->
         <div class="absolute inset-0 flex pointer-events-none">
           <div v-for="i in dates.length" :key="i" class="flex-none w-[120px] h-full border-r border-base-200/50"></div>
         </div>
-
-        <!-- Task Rows -->
         <div class="space-y-4 relative z-10">
           <template v-for="task in allTasks" :key="task.id">
             <div 
@@ -120,15 +109,11 @@ const prevMonth = () => {
                 <span class="text-[9px] font-black uppercase tracking-widest text-base-content/40 truncate">{{ task.columnName }}</span>
               </div>
               <h4 class="text-xs font-bold truncate">{{ task.title }}</h4>
-              
-              <!-- Hover Overlay -->
+
               <div class="absolute inset-0 bg-primary/0 group-hover:bg-primary/5 transition-colors"></div>
             </div>
-            <!-- Offset each task row vertically if needed, here we just use relative for simplicity but 
-                 we would need more complex logic to avoid overlap. For now, let's stack them simply. -->
           </template>
           
-          <!-- Simple Stacking Logic: Adjust top position for each task -->
           <div v-for="(task, index) in allTasks.filter(t => !!getTaskPosition(t))" 
                :key="task.id"
                @click="$emit('edit-task', task)"
@@ -144,8 +129,6 @@ const prevMonth = () => {
              </div>
           </div>
         </div>
-
-        <!-- Empty State -->
         <div v-if="allTasks.every(t => !t.due_date)" class="flex flex-col items-center justify-center py-20 text-base-content/30 italic">
           No tasks with due dates in this month.
         </div>

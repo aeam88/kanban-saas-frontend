@@ -21,7 +21,6 @@ export const useAuthStore = defineStore('auth', () => {
   }
 
   async function logout() {
-//... rest of the file
     const api = useApi();
     try {
       await api.post('/logout');

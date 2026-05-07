@@ -90,19 +90,6 @@ definePageMeta({
           </button>
         </form>
 
-        <!-- <div class="divider my-8 text-xs text-base-content/30 uppercase tracking-widest font-bold">Or connect with</div>
-
-        <div class="grid grid-cols-2 gap-4">
-          <button class="btn btn-outline border-base-300 hover:bg-base-200 hover:text-base-content gap-2 normal-case font-semibold">
-            <img src="https://www.svgrepo.com/show/475656/google-color.svg" class="w-4 h-4" />
-            Google
-          </button>
-          <button class="btn btn-outline border-base-300 hover:bg-base-200 hover:text-base-content gap-2 normal-case font-semibold">
-            <img src="https://www.svgrepo.com/show/475647/github-color.svg" class="w-4 h-4" />
-            GitHub
-          </button>
-        </div> -->
-
         <p class="text-center mt-8 text-sm text-base-content/60">
           Don't have an account? 
           <a href="#" class="link link-primary font-bold no-underline hover:underline">Create account</a>
