@@ -1,0 +1,12 @@
+@import "tailwindcss";
+@plugin "daisyui" {
+  themes: sunset --default;
+};
+
+@theme {
+    --color-primary: #ff7979;
+    --color-primary-content: #ffffff;
+    --color-accent: #ff7979;
+    --color-accent-content: #ffffff;
+    --radius-3xl: 1.5rem;
+  }

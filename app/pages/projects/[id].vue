@@ -1,0 +1,189 @@
+<script setup lang="ts">
+import { useBoardStore } from '~/stores/boardStore';
+import { useWorkspaceStore } from '~/stores/workspaceStore';
+import { 
+  Plus, 
+  Settings, 
+  Share2, 
+  Search, 
+  Filter, 
+  ChevronRight, 
+  MoreHorizontal,
+  LayoutDashboard
+} from 'lucide-vue-next';
+import TaskListView from '~/components/TaskListView.vue';
+import TimelineView from '~/components/TimelineView.vue';
+
+const route = useRoute();
+const boardStore = useBoardStore();
+const workspaceStore = useWorkspaceStore();
+
+onMounted(() => {
+  const id = route.params.id as string;
+  if (id) {
+    boardStore.fetchProjectBoard(id);
+  }
+});
+
+const project = computed(() => boardStore.currentProject);
+const searchQuery = ref('');
+const boardRef = ref();
+const isTaskModalOpen = ref(false);
+const selectedTask = ref<any>(null);
+const viewMode = ref<'board' | 'list' | 'timeline'>('board');
+
+const handleEditTask = (task: any) => {
+  selectedTask.value = task;
+  isTaskModalOpen.value = true;
+};
+
+const createNewTask = () => {
+  if (boardRef.value) {
+    boardRef.value.openCreateModal();
+  }
+};
+</script>
+
+<template>
+  <div class="h-[calc(100vh-8rem)] flex flex-col gap-6 animate-in fade-in duration-500">
+    <!-- Board Header -->
+    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div class="flex items-center gap-4">
+        <div class="bg-primary/10 text-primary p-3 rounded-2xl">
+          <LayoutDashboard :size="24" />
+        </div>
+        <div>
+          <div class="text-sm breadcrumbs text-base-content/40 p-0 mb-1">
+            <ul class="min-h-0">
+              <li class="font-medium"><NuxtLink to="/workspaces">Workspaces</NuxtLink></li>
+              <li v-if="project?.workspace" class="font-medium">
+                <NuxtLink :to="`/workspace/${project.workspace.id}`">{{ project.workspace.name }}</NuxtLink>
+              </li>
+            </ul>
+          </div>
+          <h1 class="text-3xl font-black tracking-tight flex items-center gap-2">
+            {{ project?.name || 'Loading Project...' }}
+            <button class="btn btn-ghost btn-xs btn-square"><ChevronRight :size="16" class="rotate-90" /></button>
+          </h1>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <div class="avatar-group -space-x-4 rtl:space-x-reverse mr-4">
+          <div v-for="i in 4" :key="i" class="avatar border-2 border-base-100 w-8 h-8">
+            <img :src="`https://api.dicebear.com/7.x/avataaars/svg?seed=user-${i}`" />
+          </div>
+          <div class="avatar placeholder border-2 border-base-100 w-8 h-8">
+            <div class="bg-neutral text-neutral-content rounded-full text-xs">
+              <span>+3</span>
+            </div>
+          </div>
+        </div>
+        <button class="btn btn-ghost btn-sm gap-2 border border-base-300">
+          <Share2 :size="16" /> Share
+        </button>
+        <button class="btn btn-ghost btn-sm btn-square border border-base-300">
+          <Settings :size="16" />
+        </button>
+      </div>
+    </div>
+
+    <!-- Board Toolbar -->
+    <div class="flex flex-wrap items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <div class="relative">
+          <Search class="absolute left-3 top-1/2 -translate-y-1/2 text-base-content/40" :size="16" />
+          <input 
+            v-model="searchQuery"
+            type="text" 
+            placeholder="Search tasks..." 
+            class="input input-sm input-bordered w-64 pl-10 bg-base-100/50 border-base-300 focus:border-primary" 
+          />
+        </div>
+        <div class="divider divider-horizontal mx-0"></div>
+        <button class="btn btn-ghost btn-sm gap-2">
+          <Filter :size="14" /> Filter
+        </button>
+        <div class="dropdown">
+          <label tabindex="0" class="btn btn-ghost btn-sm gap-2">
+            Sort by <ChevronRight :size="14" class="rotate-90" />
+          </label>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <div class="flex bg-base-300/30 p-1 rounded-xl">
+          <button 
+            @click="viewMode = 'board'"
+            :class="['btn btn-sm border-none', viewMode === 'board' ? 'btn-primary shadow-none' : 'btn-ghost']"
+          >
+            Board
+          </button>
+          <button 
+            @click="viewMode = 'timeline'"
+            :class="['btn btn-sm border-none', viewMode === 'timeline' ? 'btn-primary shadow-none' : 'btn-ghost']"
+          >
+            Timeline
+          </button>
+          <button 
+            @click="viewMode = 'list'"
+            :class="['btn btn-sm border-none', viewMode === 'list' ? 'btn-primary shadow-none' : 'btn-ghost']"
+          >
+            List
+          </button>
+        </div>
+        <button 
+          @click="createNewTask"
+          class="btn btn-primary btn-sm gap-2 shadow-lg shadow-primary/20"
+        >
+          <Plus :size="16" /> New Task
+        </button>
+      </div>
+    </div>
+
+    <!-- The Kanban Board Component -->
+    <div class="flex-1 overflow-hidden">
+      <template v-if="!boardStore.isLoading">
+        <Board 
+          v-if="viewMode === 'board'"
+          ref="boardRef" 
+          @edit-task="handleEditTask"
+        />
+        <TaskListView 
+          v-else-if="viewMode === 'list'"
+          @edit-task="handleEditTask"
+        />
+        <TimelineView 
+          v-else-if="viewMode === 'timeline'"
+          @edit-task="handleEditTask"
+        />
+        <div v-else class="flex items-center justify-center h-full text-base-content/40 italic">
+          Timeline view coming soon...
+        </div>
+      </template>
+      <div v-else class="flex gap-6 overflow-x-auto pb-4 h-full">
+        <div v-for="i in 3" :key="i" class="flex-none w-80 bg-base-300/30 rounded-2xl p-4 space-y-4 animate-pulse">
+          <div class="h-4 bg-base-300 rounded w-1/2"></div>
+          <div v-for="j in 3" :key="j" class="h-32 bg-base-100 rounded-xl"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Task Detail Modal -->
+    <TaskModal 
+      v-if="selectedTask"
+      :task="selectedTask"
+      :is-open="isTaskModalOpen"
+      @close="isTaskModalOpen = false"
+    />
+  </div>
+</template>
+
+<style scoped>
+/* Page container height adjustment for fixed layout */
+:deep(.max-w-7xl) {
+  max-width: 100% !important;
+  padding-left: 2rem;
+  padding-right: 2rem;
+}
+</style>

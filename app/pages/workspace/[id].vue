@@ -1,0 +1,221 @@
+<script setup lang="ts">
+import { useWorkspaceStore } from '~/stores/workspaceStore';
+import { Plus, FolderKanban, Users, Settings, MoreVertical, Calendar } from 'lucide-vue-next';
+
+const route = useRoute();
+const workspaceStore = useWorkspaceStore();
+
+const isModalOpen = ref(false);
+const isCreating = ref(false);
+const newProject = ref({
+  name: '',
+  description: ''
+});
+
+onMounted(() => {
+  const id = route.params.id as string;
+  if (id) {
+    workspaceStore.setActiveWorkspace(id);
+  }
+});
+
+async function handleCreateProject() {
+  if (!newProject.value.name.trim() || !workspace.value) return;
+  
+  isCreating.value = true;
+  try {
+    await workspaceStore.createProject(workspace.value.id, {
+      name: newProject.value.name,
+      description: newProject.value.description
+    });
+    isModalOpen.value = false;
+    newProject.value = { name: '', description: '' };
+  } catch (error) {
+    console.error('Failed to create project', error);
+  } finally {
+    isCreating.value = false;
+  }
+}
+
+const workspace = computed(() => workspaceStore.activeWorkspace);
+</script>
+
+<template>
+  <div v-if="workspace" class="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500">
+    <!-- Breadcrumbs -->
+    <div class="text-sm breadcrumbs text-base-content/50 font-medium">
+      <ul>
+        <li><NuxtLink to="/workspaces">Workspaces</NuxtLink></li>
+        <li class="text-base-content font-bold">{{ workspace.name }}</li>
+      </ul>
+    </div>
+
+    <!-- Workspace Header -->
+    <div class="flex flex-col md:flex-row md:items-center justify-between gap-6 bg-base-100 p-8 rounded-3xl border border-base-300 shadow-sm relative overflow-hidden">
+      <div class="absolute top-0 right-0 p-4 opacity-5 pointer-events-none">
+        <FolderKanban :size="120" />
+      </div>
+      
+      <div class="flex items-center gap-6 relative z-10">
+        <div class="w-20 h-20 rounded-2xl bg-primary text-primary-content flex items-center justify-center font-black text-3xl shadow-xl shadow-primary/20">
+          {{ workspace.name.charAt(0) }}
+        </div>
+        <div>
+          <h1 class="text-4xl font-black tracking-tight">{{ workspace.name }}</h1>
+          <div class="flex items-center gap-4 mt-2">
+            <span class="flex items-center gap-1.5 text-sm font-semibold text-base-content/60">
+              <Users :size="16" /> {{ workspace.members_count || 1 }} Members
+            </span>
+            <div class="badge badge-outline border-base-300 font-bold uppercase tracking-wider text-[10px] px-2 py-3">Team Plan</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 relative z-10">
+        <button class="btn btn-ghost btn-square"><Settings :size="20" /></button>
+        <button @click="isModalOpen = true" class="btn btn-primary shadow-lg shadow-primary/20 gap-2">
+          <Plus :size="20" />
+          Create Project
+        </button>
+      </div>
+    </div>
+
+    <!-- Main Grid -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+      <!-- Projects Section -->
+      <div class="lg:col-span-2 space-y-6">
+        <div class="flex items-center justify-between">
+          <h2 class="text-2xl font-black tracking-tight">Active Projects</h2>
+          <button class="btn btn-ghost btn-sm text-primary no-animation">View Archive</button>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <NuxtLink 
+            v-for="project in workspace.projects" 
+            :key="project.id"
+            :to="`/projects/${project.id}`"
+            class="card bg-base-100 border border-base-300 shadow-sm hover:shadow-md hover:border-primary/20 transition-all group"
+          >
+            <div class="card-body p-5">
+              <div class="flex items-start justify-between">
+                <div class="bg-base-200 p-2.5 rounded-xl text-primary group-hover:bg-primary group-hover:text-primary-content transition-colors">
+                  <FolderKanban :size="20" />
+                </div>
+                <button class="btn btn-ghost btn-xs btn-square"><MoreVertical :size="16" /></button>
+              </div>
+              <h3 class="text-lg font-bold mt-4 tracking-tight group-hover:text-primary transition-colors">{{ project.name }}</h3>
+              <p class="text-xs text-base-content/50 line-clamp-1 mt-1">{{ project.description || 'No description provided.' }}</p>
+              
+              <div class="flex items-center justify-between mt-6 pt-4 border-t border-base-200">
+                <div class="flex items-center gap-3">
+                  <div class="flex -space-x-2">
+                    <div v-for="i in 3" :key="i" class="avatar border-2 border-base-100 w-6 h-6">
+                      <img :src="`https://api.dicebear.com/7.x/avataaars/svg?seed=proj-${project.id}-${i}`" />
+                    </div>
+                  </div>
+                  <span class="text-[10px] font-bold text-base-content/30 uppercase">+{{ project.tasks_count || 0 }} Tasks</span>
+                </div>
+                <div class="text-[10px] font-bold text-base-content/40 flex items-center gap-1">
+                  <Calendar :size="12" /> Updated 2d ago
+                </div>
+              </div>
+            </div>
+          </NuxtLink>
+        </div>
+      </div>
+
+      <!-- Sidebar / Team -->
+      <div class="space-y-6">
+        <h2 class="text-2xl font-black tracking-tight">Team Members</h2>
+        <div class="bg-base-100 rounded-3xl border border-base-300 overflow-hidden">
+          <div class="p-6 space-y-4">
+            <div v-for="member in workspace.users" :key="member.id" class="flex items-center justify-between">
+              <div class="flex items-center gap-3">
+                <div class="avatar online">
+                  <div class="w-10 h-10 rounded-xl border border-base-300">
+                    <img :src="`https://api.dicebear.com/7.x/avataaars/svg?seed=${member.name}`" />
+                  </div>
+                </div>
+                <div>
+                  <div class="text-sm font-bold">{{ member.name }}</div>
+                  <div class="text-[10px] text-base-content/50 uppercase tracking-widest font-bold">{{ member.pivot?.role || 'Member' }}</div>
+                </div>
+              </div>
+              <button class="btn btn-ghost btn-xs btn-square"><MoreVertical :size="16" /></button>
+            </div>
+          </div>
+          <div class="p-4 bg-base-200/50 border-t border-base-300">
+            <button class="btn btn-ghost btn-sm w-full gap-2">
+              <Plus :size="16" />
+              Invite Member
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Create Project Modal -->
+    <ClientOnly>
+      <div class="modal" :class="{ 'modal-open': isModalOpen }">
+        <div class="modal-box bg-base-100 border border-base-300 shadow-2xl p-0 overflow-hidden">
+          <div class="bg-primary p-6 text-primary-content">
+            <h3 class="font-black text-2xl tracking-tight">New Project</h3>
+            <p class="text-primary-content/70 text-sm font-medium">Create a new board to organize your tasks.</p>
+          </div>
+          
+          <form @submit.prevent="handleCreateProject" class="p-8 space-y-4">
+            <div class="form-control">
+              <label class="label">
+                <span class="label-text font-bold">Project Name</span>
+              </label>
+              <input 
+                v-model="newProject.name"
+                type="text" 
+                placeholder="e.g. Q4 Marketing Campaign" 
+                class="input input-bordered w-full bg-base-200 border-base-300 focus:border-primary"
+                required
+                autofocus
+              />
+            </div>
+
+            <div class="form-control">
+              <label class="label">
+                <span class="label-text font-bold">Description (Optional)</span>
+              </label>
+              <textarea 
+                v-model="newProject.description"
+                placeholder="What is this project about?" 
+                class="textarea textarea-bordered w-full bg-base-200 border-base-300 focus:border-primary h-24"
+              ></textarea>
+            </div>
+
+            <div class="modal-action flex gap-3 mt-8">
+              <button 
+                type="button" 
+                @click="isModalOpen = false" 
+                class="btn btn-ghost flex-1 font-bold"
+                :disabled="isCreating"
+              >
+                Cancel
+              </button>
+              <button 
+                type="submit" 
+                class="btn btn-primary flex-1 shadow-lg shadow-primary/20 font-bold"
+                :disabled="isCreating || !newProject.name.trim()"
+              >
+                <span v-if="isCreating" class="loading loading-spinner loading-sm"></span>
+                <span v-else>Create Project</span>
+              </button>
+            </div>
+          </form>
+        </div>
+        <div class="modal-backdrop bg-base-900/40 backdrop-blur-sm" @click="isModalOpen = false"></div>
+      </div>
+    </ClientOnly>
+  </div>
+
+  <!-- Loading State -->
+  <div v-else class="flex items-center justify-center min-h-[60vh]">
+    <span class="loading loading-spinner loading-lg text-primary"></span>
+  </div>
+</template>

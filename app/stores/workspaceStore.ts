@@ -1,0 +1,86 @@
+import { defineStore } from 'pinia';
+import { useApi } from '~/composables/useApi';
+import type { Workspace } from '~/types/kanban';
+
+export const useWorkspaceStore = defineStore('workspace', () => {
+  const workspaces = ref<Workspace[]>([]);
+  const activeWorkspace = ref<Workspace | null>(null);
+  const isLoading = ref(false);
+
+  async function fetchWorkspaces() {
+    isLoading.value = true;
+    const api = useApi();
+    try {
+      const response = await api.get('/workspaces');
+      console.log('Workspaces response:', response.data);
+      
+      // Handle different response structures
+      if (Array.isArray(response.data)) {
+        workspaces.value = response.data;
+      } else if (response.data && Array.isArray(response.data.data)) {
+        workspaces.value = response.data.data;
+      } else if (response.data && Array.isArray(response.data.workspaces)) {
+        workspaces.value = response.data.workspaces;
+      } else {
+        console.warn('Unexpected workspaces response format', response.data);
+      }
+    } catch (error) {
+      console.error('Failed to fetch workspaces', error);
+    } finally {
+      isLoading.value = false;
+    }
+  }
+
+  async function createWorkspace(name: string) {
+    const api = useApi();
+    try {
+      const response = await api.post('/workspaces', { name });
+      workspaces.value.push(response.data);
+      return response.data;
+    } catch (error) {
+      console.error('Failed to create workspace', error);
+      throw error;
+    }
+  }
+
+  async function createProject(workspaceId: number | string, data: { name: string, description?: string }) {
+    const api = useApi();
+    try {
+      const response = await api.post('/projects', {
+        workspace_id: workspaceId,
+        ...data
+      });
+      
+      // Update local state if active workspace matches
+      if (activeWorkspace.value && activeWorkspace.value.id === workspaceId) {
+        if (!activeWorkspace.value.projects) activeWorkspace.value.projects = [];
+        activeWorkspace.value.projects.push(response.data);
+      }
+      
+      return response.data;
+    } catch (error) {
+      console.error('Failed to create project', error);
+      throw error;
+    }
+  }
+
+  async function setActiveWorkspace(id: number | string) {
+    const api = useApi();
+    try {
+      const response = await api.get(`/workspaces/${id}`);
+      activeWorkspace.value = response.data;
+    } catch (error) {
+      console.error('Failed to set active workspace', error);
+    }
+  }
+
+  return {
+    workspaces,
+    activeWorkspace,
+    isLoading,
+    fetchWorkspaces,
+    createWorkspace,
+    createProject,
+    setActiveWorkspace,
+  };
+});

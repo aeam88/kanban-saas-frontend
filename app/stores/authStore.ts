@@ -1,0 +1,55 @@
+import { defineStore } from 'pinia';
+import { useApi } from '~/composables/useApi';
+import type { User } from '~/types/kanban';
+
+export const useAuthStore = defineStore('auth', () => {
+  const user = ref<User | null>(null);
+  const token = useCookie('auth_token', { maxAge: 60 * 60 * 24 * 7 });
+  const isAuthenticated = computed(() => !!token.value);
+
+  async function login(credentials: Record<string, string>) {
+    const api = useApi();
+    try {
+      const response = await api.post('/login', credentials);
+      token.value = response.data.token;
+      user.value = response.data.user;
+      return response.data;
+    } catch (error) {
+      console.error('Login failed', error);
+      throw error;
+    }
+  }
+
+  async function logout() {
+//... rest of the file
+    const api = useApi();
+    try {
+      await api.post('/logout');
+    } finally {
+      token.value = null;
+      user.value = null;
+      navigateTo('/login');
+    }
+  }
+
+  async function fetchUser() {
+    if (!token.value) return;
+    const api = useApi();
+    try {
+      const response = await api.get('/user');
+      user.value = response.data;
+    } catch (error) {
+      token.value = null;
+      user.value = null;
+    }
+  }
+
+  return {
+    user,
+    token,
+    isAuthenticated,
+    login,
+    logout,
+    fetchUser,
+  };
+});
