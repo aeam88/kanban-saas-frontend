@@ -160,6 +160,17 @@ export const useBoardStore = defineStore('board', () => {
     }
   }
 
+  async function deleteProject(projectId: number | string) {
+    const api = useApi();
+    try {
+      await api.delete(`/projects/${projectId}`);
+      console.log('Project deleted successfully:', projectId);
+    } catch (error) {
+      console.error('Failed to delete project', error);
+      throw error;
+    }
+  }
+
   const searchQuery = ref('');
   const filterPriority = ref<string | null>(null);
   const sortBy = ref<'position' | 'priority' | 'due_date' | 'title'>('position');
@@ -215,6 +226,7 @@ export const useBoardStore = defineStore('board', () => {
     deleteTask,
     updateTask,
     deleteColumn,
+    deleteProject,
   };
 });
 
