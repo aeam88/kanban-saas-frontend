@@ -9,14 +9,18 @@ import {
   Filter, 
   ChevronRight, 
   MoreHorizontal,
-  LayoutDashboard
+  LayoutDashboard,
+  Trash2
 } from 'lucide-vue-next';
+import { useToastStore } from '~/stores/toastStore';
 import TaskListView from '~/components/TaskListView.vue';
 import TimelineView from '~/components/TimelineView.vue';
 
 const route = useRoute();
 const boardStore = useBoardStore();
 const workspaceStore = useWorkspaceStore();
+const toastStore = useToastStore();
+const router = useRouter();
 
 onMounted(() => {
   const id = route.params.id as string;
@@ -39,6 +43,31 @@ const handleEditTask = (task: any) => {
 const createNewTask = () => {
   if (boardRef.value) {
     boardRef.value.openCreateModal();
+  }
+};
+
+const handleDeleteProject = async () => {
+  if (!project.value) return;
+  
+  if (boardStore.columns.length > 0) {
+    toastStore.error('Cannot delete project because it still has lists. Please delete all lists first.');
+    return;
+  }
+
+  if (!confirm(`Are you sure you want to delete the project "${project.value.name}"? This action cannot be undone.`)) {
+    return;
+  }
+
+  try {
+    await boardStore.deleteProject(project.value.id);
+    toastStore.success('Project deleted successfully.');
+    if (project.value.workspace_id) {
+      router.push(`/workspace/${project.value.workspace_id}`);
+    } else {
+      router.push('/workspaces');
+    }
+  } catch (error) {
+    toastStore.error('Failed to delete project.');
   }
 };
 </script>
@@ -80,9 +109,27 @@ const createNewTask = () => {
         <button class="btn btn-ghost btn-sm gap-2 border border-base-300">
           <Share2 :size="16" /> Share
         </button>
-        <button class="btn btn-ghost btn-sm btn-square border border-base-300">
-          <Settings :size="16" />
-        </button>
+        <div class="dropdown dropdown-end">
+          <button tabindex="0" class="btn btn-ghost btn-sm btn-square border border-base-300">
+            <Settings :size="16" />
+          </button>
+          <ul tabindex="0" class="dropdown-content z-[30] menu p-2 shadow-xl bg-base-100 rounded-box w-56 mt-2 border border-base-300">
+            <li class="menu-title px-4 py-2 opacity-50 text-[10px] font-black uppercase tracking-widest">Project Settings</li>
+            <li>
+              <button 
+                @click="handleDeleteProject" 
+                class="text-error flex items-center gap-2 hover:bg-error/10"
+                :class="{ 'opacity-50 cursor-not-allowed': boardStore.columns.length > 0 }"
+              >
+                <Trash2 :size="14" />
+                Delete Project
+              </button>
+              <div v-if="boardStore.columns.length > 0" class="px-4 py-1 text-[10px] text-error font-medium italic">
+                (Empty all lists to delete)
+              </div>
+            </li>
+          </ul>
+        </div>
       </div>
     </div>
     <div class="flex flex-wrap items-center justify-between gap-4">
