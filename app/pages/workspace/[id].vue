@@ -1,9 +1,14 @@
 <script setup lang="ts">
 import { useWorkspaceStore } from '~/stores/workspaceStore';
-import { Plus, FolderKanban, Users, Settings, MoreVertical, Calendar } from 'lucide-vue-next';
+import { useConfirmStore } from '~/stores/confirmStore';
+import { useToastStore } from '~/stores/toastStore';
+import { Plus, FolderKanban, Users, Settings, MoreVertical, Calendar, Trash2 } from 'lucide-vue-next';
 
 const route = useRoute();
+const router = useRouter();
 const workspaceStore = useWorkspaceStore();
+const confirmStore = useConfirmStore();
+const toast = useToastStore();
 
 const isModalOpen = ref(false);
 const isCreating = ref(false);
@@ -38,6 +43,36 @@ async function handleCreateProject() {
 }
 
 const workspace = computed(() => workspaceStore.activeWorkspace);
+
+const canDelete = computed(() => {
+  return workspace.value && (workspace.value.projects_count || 0) === 0 && (!workspace.value.projects || workspace.value.projects.length === 0);
+});
+
+async function handleDeleteWorkspace() {
+  if (!workspace.value) return;
+  
+  if (!canDelete.value) {
+    toast.error('Cannot delete workspace with associated projects');
+    return;
+  }
+
+  const confirmed = await confirmStore.confirm({
+    title: 'Delete Workspace',
+    message: `Are you sure you want to delete "${workspace.value.name}"? This action cannot be undone.`,
+    confirmText: 'Delete',
+    type: 'danger'
+  });
+
+  if (confirmed) {
+    try {
+      await workspaceStore.deleteWorkspace(workspace.value.id);
+      toast.success('Workspace deleted successfully');
+      router.push('/workspaces');
+    } catch (error) {
+      toast.error('Failed to delete workspace');
+    }
+  }
+}
 </script>
 
 <template>
@@ -48,9 +83,11 @@ const workspace = computed(() => workspaceStore.activeWorkspace);
         <li class="text-base-content font-bold">{{ workspace.name }}</li>
       </ul>
     </div>
-    <div class="flex flex-col md:flex-row md:items-center justify-between gap-6 bg-base-100 p-8 rounded-3xl border border-base-300 shadow-sm relative overflow-hidden">
-      <div class="absolute top-0 right-0 p-4 opacity-5 pointer-events-none">
-        <FolderKanban :size="120" />
+    <div class="flex flex-col md:flex-row md:items-center justify-between gap-6 bg-base-100 p-8 rounded-3xl border border-base-300 shadow-sm relative">
+      <div class="absolute inset-0 overflow-hidden rounded-3xl pointer-events-none">
+        <div class="absolute top-0 right-0 p-4 opacity-5">
+          <FolderKanban :size="120" />
+        </div>
       </div>
       
       <div class="flex items-center gap-6 relative z-10">
@@ -69,7 +106,27 @@ const workspace = computed(() => workspaceStore.activeWorkspace);
       </div>
 
       <div class="flex items-center gap-2 relative z-10">
-        <button class="btn btn-ghost btn-square"><Settings :size="20" /></button>
+        <div class="dropdown dropdown-end">
+          <label tabindex="0" class="btn btn-ghost btn-square">
+            <Settings :size="20" />
+          </label>
+          <ul tabindex="0" class="dropdown-content z-[20] menu p-2 shadow-2xl bg-base-100 rounded-box w-52 border border-base-300 mt-2">
+            <li class="menu-title opacity-50">Workspace Settings</li>
+            <li><a><Settings :size="16" /> Edit Details</a></li>
+            <div class="divider my-1"></div>
+            <li :class="{ 'disabled': !canDelete }">
+              <a 
+                @click="canDelete ? handleDeleteWorkspace() : null" 
+                class="text-error"
+                :class="{ 'opacity-50 pointer-events-none': !canDelete }"
+              >
+                <Trash2 :size="16" /> 
+                Delete Workspace
+                <span v-if="!canDelete" class="block text-[10px] opacity-70 font-medium leading-tight">Remove projects first</span>
+              </a>
+            </li>
+          </ul>
+        </div>
         <button @click="isModalOpen = true" class="btn btn-primary shadow-lg shadow-primary/20 gap-2">
           <Plus :size="20" />
           Create Project
