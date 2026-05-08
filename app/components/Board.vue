@@ -1,12 +1,12 @@
 <script setup lang="ts">
 import draggable from 'vuedraggable';
-import { useBoardStore } from '~/stores/boardStore';
-import { useToastStore } from '~/stores/toastStore';
 import { Plus, MoreHorizontal, X, Trash2 } from 'lucide-vue-next';
 import TaskCreateModal from './TaskCreateModal.vue';
+import { useConfirm } from '~/composables/useConfirm';
 
 const boardStore = useBoardStore();
 const toastStore = useToastStore();
+const { confirm } = useConfirm();
 
 const isCreateModalOpen = ref(false);
 const activeBoardId = ref<number | string | null>(null);
@@ -59,7 +59,14 @@ const handleDeleteColumn = async (column: any) => {
     return;
   }
 
-  if (!confirm(`Are you sure you want to delete the list "${column.name}"?`)) return;
+  const confirmed = await confirm({
+    title: 'Delete List',
+    message: `Are you sure you want to delete the list "${column.name}"? This action cannot be undone.`,
+    confirmText: 'Delete List',
+    type: 'danger'
+  });
+
+  if (!confirmed) return;
 
   try {
     await boardStore.deleteColumn(column.id);
