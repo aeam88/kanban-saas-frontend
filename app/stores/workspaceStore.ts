@@ -72,6 +72,20 @@ export const useWorkspaceStore = defineStore('workspace', () => {
     }
   }
 
+  async function deleteWorkspace(id: number | string) {
+    const api = useApi();
+    try {
+      await api.delete(`/workspaces/${id}`);
+      workspaces.value = workspaces.value.filter(ws => ws.id !== (typeof id === 'string' ? parseInt(id) : id));
+      if (activeWorkspace.value && activeWorkspace.value.id === (typeof id === 'string' ? parseInt(id) : id)) {
+        activeWorkspace.value = null;
+      }
+    } catch (error) {
+      console.error('Failed to delete workspace', error);
+      throw error;
+    }
+  }
+
   return {
     workspaces,
     activeWorkspace,
@@ -80,5 +94,6 @@ export const useWorkspaceStore = defineStore('workspace', () => {
     createWorkspace,
     createProject,
     setActiveWorkspace,
+    deleteWorkspace,
   };
 });
