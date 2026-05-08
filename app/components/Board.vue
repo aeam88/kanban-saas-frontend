@@ -44,12 +44,14 @@ defineExpose({
   openCreateModal
 });
 
-const onTaskMove = (evt: any, columnId: number | string) => {
-  const taskId = evt.added?.element.id || evt.moved?.element.id;
-  const newIndex = evt.added?.newIndex || evt.moved?.newIndex;
+const onDragEnd = (evt: any) => {
+  const taskId = evt.item.dataset.taskId;
+  const fromColumnId = evt.from.dataset.columnId;
+  const toColumnId = evt.to.dataset.columnId;
+  const newIndex = evt.newIndex;
   
-  if (taskId !== undefined && newIndex !== undefined) {
-    boardStore.moveTask(taskId, columnId, columnId, newIndex);
+  if (taskId && fromColumnId && toColumnId && newIndex !== undefined) {
+    boardStore.moveTask(taskId, fromColumnId, toColumnId, newIndex);
   }
 };
 
@@ -112,10 +114,13 @@ const handleDeleteColumn = async (column: any) => {
         drag-class="rotate-2"
         animation="200"
         :disabled="boardStore.isFiltering"
-        @change="(evt: any) => onTaskMove(evt, column.id)"
+        :data-column-id="column.id"
+        @end="onDragEnd"
       >
         <template #item="{ element }">
-          <TaskCard :task="element" @click="$emit('edit-task', element)" />
+          <div :data-task-id="element.id">
+            <TaskCard :task="element" @click="$emit('edit-task', element)" />
+          </div>
         </template>
       </draggable>
       <button 

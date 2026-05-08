@@ -23,21 +23,28 @@ export const useBoardStore = defineStore('board', () => {
 
   async function moveTask(taskId: number | string, fromColumnId: number | string, toColumnId: number | string, newIndex: number) {
     const originalColumns = JSON.parse(JSON.stringify(columns.value));
-
     const fromCol = columns.value.find(c => c.id == fromColumnId);
     const toCol = columns.value.find(c => c.id == toColumnId);
 
     if (!fromCol || !toCol) return;
 
     const taskIndex = fromCol.tasks.findIndex(t => t.id == taskId);
-    if (taskIndex === -1) return;
+    if (taskIndex !== -1) {
+      const [task] = fromCol.tasks.splice(taskIndex, 1);
+      if (task) {
+        toCol.tasks.splice(newIndex, 0, task);
 
-    const removedTasks = fromCol.tasks.splice(taskIndex, 1);
-    const task = removedTasks[0];
+        toCol.tasks.forEach((t, index) => {
+          t.position = index;
+        });
 
-    if (!task) return;
-
-    toCol.tasks.splice(newIndex, 0, task);
+        if (fromColumnId !== toColumnId) {
+          fromCol.tasks.forEach((t, index) => {
+            t.position = index;
+          });
+        }
+      }
+    }
 
     const api = useApi();
     try {
@@ -48,6 +55,7 @@ export const useBoardStore = defineStore('board', () => {
     } catch (error) {
       console.error('Move task failed, rolling back...', error);
       columns.value = originalColumns;
+      throw error;
     }
   }
 

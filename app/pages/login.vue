@@ -64,7 +64,6 @@ definePageMeta({
           <div class="form-control">
             <label class="label flex justify-between mb-2">
               <span class="label-text font-semibold">Password</span>
-              <a href="#" class="label-text-alt link link-primary no-underline hover:underline">Forgot?</a>
             </label>
             <div class="relative group">
               <Lock class="absolute left-4 top-1/2 -translate-y-1/2 text-base-content/40 transition-colors group-focus-within:text-primary" :size="18" />
@@ -75,6 +74,9 @@ definePageMeta({
                 class="input input-bordered w-full pl-4 bg-base-200 border-base-300 focus:border-primary focus:ring-4 focus:ring-primary/5 transition-all" 
                 required 
               />
+            </div>
+            <div class="w-full flex justify-end mt-1">
+              <a href="#" class="label-text-alt link link-primary no-underline hover:underline">Forgot?</a>
             </div>
           </div>
 
