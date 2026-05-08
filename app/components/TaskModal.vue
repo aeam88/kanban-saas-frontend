@@ -2,6 +2,7 @@
 import { X, Calendar, Tag, User, AlignLeft, MessageSquare, Paperclip, Trash2, Loader2, ChevronDown } from 'lucide-vue-next';
 import { useBoardStore } from '~/stores/boardStore';
 import { useToastStore } from '~/stores/toastStore';
+import { useConfirm } from '~/composables/useConfirm';
 
 const props = defineProps({
   task: {
@@ -17,6 +18,7 @@ const props = defineProps({
 const emit = defineEmits(['close', 'update']);
 const boardStore = useBoardStore();
 const toastStore = useToastStore();
+const { confirm } = useConfirm();
 const isDeleting = ref(false);
 const isSaving = ref(false);
 
@@ -40,7 +42,14 @@ const handleSave = async () => {
 };
 
 const handleDelete = async () => {
-  if (!confirm('Are you sure you want to delete this task?')) return;
+  const confirmed = await confirm({
+    title: 'Delete Task',
+    message: 'Are you sure you want to delete this task? This action cannot be undone.',
+    confirmText: 'Delete Task',
+    type: 'danger'
+  });
+
+  if (!confirmed) return;
   
   isDeleting.value = true;
   try {

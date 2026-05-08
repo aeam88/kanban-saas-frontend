@@ -50,6 +50,7 @@ const auth = useAuthStore();
       <slot />
     </main>
     <ToastContainer />
+    <ConfirmModal />
   </div>
 </template>
 

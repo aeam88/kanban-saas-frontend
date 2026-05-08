@@ -15,12 +15,14 @@ import {
 import { useToastStore } from '~/stores/toastStore';
 import TaskListView from '~/components/TaskListView.vue';
 import TimelineView from '~/components/TimelineView.vue';
+import { useConfirm } from '~/composables/useConfirm';
 
 const route = useRoute();
 const boardStore = useBoardStore();
 const workspaceStore = useWorkspaceStore();
 const toastStore = useToastStore();
 const router = useRouter();
+const { confirm } = useConfirm();
 
 onMounted(() => {
   const id = route.params.id as string;
@@ -54,9 +56,14 @@ const handleDeleteProject = async () => {
     return;
   }
 
-  if (!confirm(`Are you sure you want to delete the project "${project.value.name}"? This action cannot be undone.`)) {
-    return;
-  }
+  const confirmed = await confirm({
+    title: 'Delete Project',
+    message: `Are you sure you want to delete the project "${project.value.name}"? This action cannot be undone.`,
+    confirmText: 'Delete Project',
+    type: 'danger'
+  });
+
+  if (!confirmed) return;
 
   try {
     await boardStore.deleteProject(project.value.id);
