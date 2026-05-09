@@ -86,6 +86,20 @@ export const useWorkspaceStore = defineStore('workspace', () => {
     }
   }
 
+  async function inviteMember(workspaceId: number | string, email: string, role: string = 'member') {
+    const api = useApi();
+    try {
+      const response = await api.post(`/workspaces/${workspaceId}/invite`, {
+        email,
+        role
+      });
+      return response.data;
+    } catch (error) {
+      console.error('Failed to invite member', error);
+      throw error;
+    }
+  }
+
   return {
     workspaces,
     activeWorkspace,
@@ -95,5 +109,6 @@ export const useWorkspaceStore = defineStore('workspace', () => {
     createProject,
     setActiveWorkspace,
     deleteWorkspace,
+    inviteMember,
   };
 });
