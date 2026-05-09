@@ -94,7 +94,7 @@ definePageMeta({
 
         <p class="text-center mt-8 text-sm text-base-content/60">
           Don't have an account? 
-          <a href="#" class="link link-primary font-bold no-underline hover:underline">Create account</a>
+          <NuxtLink to="/register" class="link link-primary font-bold no-underline hover:underline">Create account</NuxtLink>
         </p>
       </div>
     </div>
