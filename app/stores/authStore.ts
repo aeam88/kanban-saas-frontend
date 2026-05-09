@@ -20,6 +20,19 @@ export const useAuthStore = defineStore('auth', () => {
     }
   }
 
+  async function register(data: Record<string, string>) {
+    const api = useApi();
+    try {
+      const response = await api.post('/register', data);
+      token.value = response.data.token;
+      user.value = response.data.user;
+      return response.data;
+    } catch (error) {
+      console.error('Registration failed', error);
+      throw error;
+    }
+  }
+
   async function logout() {
     const api = useApi();
     try {
@@ -48,6 +61,7 @@ export const useAuthStore = defineStore('auth', () => {
     token,
     isAuthenticated,
     login,
+    register,
     logout,
     fetchUser,
   };
