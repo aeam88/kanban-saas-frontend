@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { useWorkspaceStore } from '~/stores/workspaceStore';
+import { useAuthStore } from '~/stores/authStore';
 import { useConfirmStore } from '~/stores/confirmStore';
 import { useToastStore } from '~/stores/toastStore';
 import { Plus, FolderKanban, Users, Settings, MoreVertical, Calendar, Trash2 } from 'lucide-vue-next';
@@ -7,6 +8,7 @@ import { Plus, FolderKanban, Users, Settings, MoreVertical, Calendar, Trash2 } f
 const route = useRoute();
 const router = useRouter();
 const workspaceStore = useWorkspaceStore();
+const authStore = useAuthStore();
 const confirmStore = useConfirmStore();
 const toast = useToastStore();
 
@@ -15,6 +17,13 @@ const isCreating = ref(false);
 const newProject = ref({
   name: '',
   description: ''
+});
+
+const isInviteModalOpen = ref(false);
+const isInviting = ref(false);
+const inviteForm = ref({
+  email: '',
+  role: 'member'
 });
 
 onMounted(() => {
@@ -44,7 +53,19 @@ async function handleCreateProject() {
 
 const workspace = computed(() => workspaceStore.activeWorkspace);
 
+const currentUserMember = computed(() => {
+  if (!workspace.value || !authStore.user) return null;
+  return workspace.value.users?.find(u => u.id === authStore.user?.id);
+});
+
+const isAdmin = computed(() => {
+  if (!workspace.value || !authStore.user) return false;
+  if (workspace.value.owner_id === authStore.user.id) return true;
+  return currentUserMember.value?.pivot?.role === 'admin';
+});
+
 const canDelete = computed(() => {
+  if (!isAdmin.value) return false;
   return workspace.value && (workspace.value.projects_count || 0) === 0 && (!workspace.value.projects || workspace.value.projects.length === 0);
 });
 
@@ -71,6 +92,27 @@ async function handleDeleteWorkspace() {
     } catch (error) {
       toast.error('Failed to delete workspace');
     }
+  }
+}
+
+async function handleInviteMember() {
+  if (!inviteForm.value.email.trim() || !workspace.value) return;
+  
+  isInviting.value = true;
+  try {
+    await workspaceStore.inviteMember(
+      workspace.value.id, 
+      inviteForm.value.email, 
+      inviteForm.value.role
+    );
+    toast.success('Invitation sent successfully');
+    isInviteModalOpen.value = false;
+    inviteForm.value = { email: '', role: 'member' };
+  } catch (error: any) {
+    console.error('Failed to invite member', error);
+    toast.error(error.response?.data?.message || 'Failed to send invitation');
+  } finally {
+    isInviting.value = false;
   }
 }
 </script>
@@ -106,7 +148,7 @@ async function handleDeleteWorkspace() {
       </div>
 
       <div class="flex items-center gap-2 relative z-10">
-        <div class="dropdown dropdown-end">
+        <div v-if="isAdmin" class="dropdown dropdown-end">
           <label tabindex="0" class="btn btn-ghost btn-square">
             <Settings :size="20" />
           </label>
@@ -117,11 +159,13 @@ async function handleDeleteWorkspace() {
             <li :class="{ 'disabled': !canDelete }">
               <a 
                 @click="canDelete ? handleDeleteWorkspace() : null" 
-                class="text-error"
+                class="text-error flex flex-col items-start"
                 :class="{ 'opacity-50 pointer-events-none': !canDelete }"
               >
+              <span class="flex items-center gap-2">
                 <Trash2 :size="16" /> 
                 Delete Workspace
+              </span>
                 <span v-if="!canDelete" class="block text-[10px] opacity-70 font-medium leading-tight">Remove projects first</span>
               </a>
             </li>
@@ -194,8 +238,8 @@ async function handleDeleteWorkspace() {
               <button class="btn btn-ghost btn-xs btn-square"><MoreVertical :size="16" /></button>
             </div>
           </div>
-          <div class="p-4 bg-base-200/50 border-t border-base-300">
-            <button class="btn btn-ghost btn-sm w-full gap-2">
+          <div v-if="isAdmin" class="p-4 bg-base-200/50 border-t border-base-300">
+            <button @click="isInviteModalOpen = true" class="btn btn-ghost btn-sm w-full gap-2">
               <Plus :size="16" />
               Invite Member
             </button>
@@ -258,6 +302,61 @@ async function handleDeleteWorkspace() {
           </form>
         </div>
         <div class="modal-backdrop bg-base-900/40 backdrop-blur-sm" @click="isModalOpen = false"></div>
+      </div>
+
+      <div class="modal" :class="{ 'modal-open': isInviteModalOpen }">
+        <div class="modal-box bg-base-100 border border-base-300 shadow-2xl p-0 overflow-hidden">
+          <div class="bg-primary p-6 text-primary-content">
+            <h3 class="font-black text-2xl tracking-tight">Invite Member</h3>
+            <p class="text-primary-content/70 text-sm font-medium">Add someone to your team to collaborate on projects.</p>
+          </div>
+          
+          <form @submit.prevent="handleInviteMember" class="p-8 space-y-4">
+            <div class="form-control">
+              <label class="label">
+                <span class="label-text font-bold">Email Address</span>
+              </label>
+              <input 
+                v-model="inviteForm.email"
+                type="email" 
+                placeholder="colleague@example.com" 
+                class="input input-bordered w-full bg-base-200 border-base-300 focus:border-primary"
+                required
+              />
+            </div>
+
+            <div class="form-control">
+              <label class="label">
+                <span class="label-text font-bold">Role</span>
+              </label>
+              <select v-model="inviteForm.role" class="select select-bordered w-full bg-base-200 border-base-300 focus:border-primary">
+                <option value="member">Member</option>
+                <option value="admin">Admin</option>
+                <option value="viewer">Viewer</option>
+              </select>
+            </div>
+
+            <div class="modal-action flex gap-3 mt-8">
+              <button 
+                type="button" 
+                @click="isInviteModalOpen = false" 
+                class="btn btn-ghost flex-1 font-bold"
+                :disabled="isInviting"
+              >
+                Cancel
+              </button>
+              <button 
+                type="submit" 
+                class="btn btn-primary flex-1 shadow-lg shadow-primary/20 font-bold"
+                :disabled="isInviting || !inviteForm.email.trim()"
+              >
+                <span v-if="isInviting" class="loading loading-spinner loading-sm"></span>
+                <span v-else>Send Invitation</span>
+              </button>
+            </div>
+          </form>
+        </div>
+        <div class="modal-backdrop bg-base-900/40 backdrop-blur-sm" @click="isInviteModalOpen = false"></div>
       </div>
     </ClientOnly>
   </div>
