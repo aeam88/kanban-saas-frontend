@@ -1,5 +1,6 @@
 import { defineStore } from 'pinia';
 import { useApi } from '~/composables/useApi';
+import { useWorkspaceStore } from './workspaceStore';
 import type { Project, Board, Task } from '~/types/kanban';
 
 export const useBoardStore = defineStore('board', () => {
@@ -139,7 +140,22 @@ export const useBoardStore = defineStore('board', () => {
     if (taskIndex === -1) return;
 
     const originalTask = { ...column.tasks[taskIndex] } as Task;
-    column.tasks[taskIndex] = { ...originalTask, ...data } as Task;
+    const updatedTask = { ...originalTask, ...data } as Task;
+
+    // If assigned_to changed, update the assignee object locally
+    if (data.assigned_to !== undefined) {
+      if (data.assigned_to === null) {
+        updatedTask.assignee = undefined;
+      } else {
+        const workspaceStore = useWorkspaceStore();
+        const user = workspaceStore.activeWorkspace?.users?.find(u => u.id === data.assigned_to);
+        if (user) {
+          updatedTask.assignee = user;
+        }
+      }
+    }
+
+    column.tasks[taskIndex] = updatedTask;
 
     try {
       await api.put(`/tasks/${taskId}`, data);
