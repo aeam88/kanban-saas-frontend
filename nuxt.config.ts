@@ -32,6 +32,7 @@ export default defineNuxtConfig({
         '@vue/devtools-kit',
         'axios',
         'lucide-vue-next',
+        'vuedraggable'
       ]
     }
   }

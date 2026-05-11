@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import { X, Type, AlignLeft, Flag, Loader2 } from 'lucide-vue-next';
+import { X, Type, AlignLeft, Flag, Loader2, User, ChevronDown } from 'lucide-vue-next';
 import { useBoardStore } from '~/stores/boardStore';
+import { useWorkspaceStore } from '~/stores/workspaceStore';
 
 const props = defineProps({
   isOpen: Boolean,
@@ -12,11 +13,18 @@ const props = defineProps({
 
 const emit = defineEmits(['close', 'created']);
 const boardStore = useBoardStore();
+const workspaceStore = useWorkspaceStore();
 
 const form = ref({
   title: '',
   description: '',
-  priority: 'medium' as 'low' | 'medium' | 'high'
+  priority: 'medium' as 'low' | 'medium' | 'high',
+  assigned_to: null as number | null
+});
+
+const selectedAssignee = computed(() => {
+  if (!form.value.assigned_to) return null;
+  return workspaceStore.activeWorkspace?.users?.find(u => u.id === form.value.assigned_to);
 });
 
 const isSubmitting = ref(false);
@@ -26,7 +34,8 @@ const resetForm = () => {
   form.value = {
     title: '',
     description: '',
-    priority: 'medium'
+    priority: 'medium',
+    assigned_to: null
   };
   error.value = '';
 };
@@ -118,6 +127,48 @@ const handleSubmit = async () => {
             >
               {{ p }}
             </button>
+          </div>
+        </div>
+
+        <div class="space-y-2">
+          <label class="text-[10px] font-black text-base-content/40 uppercase tracking-widest flex items-center gap-2 px-1">
+            <User :size="12" /> Assignee
+          </label>
+          <div class="dropdown w-full">
+            <div tabindex="0" class="flex items-center justify-between w-full p-3 rounded-2xl bg-base-200/30 border border-base-300 cursor-pointer hover:border-primary/50 transition-all">
+              <div class="flex items-center gap-3">
+                <div v-if="selectedAssignee" class="avatar w-6 h-6 rounded-full overflow-hidden">
+                  <img :src="`https://api.dicebear.com/7.x/avataaars/svg?seed=${selectedAssignee.name}`" />
+                </div>
+                <div v-else class="w-6 h-6 rounded-full bg-base-300 flex items-center justify-center">
+                  <User :size="12" class="opacity-40" />
+                </div>
+                <span :class="['text-sm font-medium', selectedAssignee ? '' : 'text-base-content/40']">
+                  {{ selectedAssignee?.name || 'Select an assignee...' }}
+                </span>
+              </div>
+              <ChevronDown :size="16" class="opacity-40" />
+            </div>
+            <ul tabindex="0" class="dropdown-content z-[60] menu p-2 shadow-xl bg-base-100 rounded-2xl w-full mt-1 border border-base-300">
+              <li>
+                <a @click="form.assigned_to = null" class="flex items-center gap-3 py-2">
+                  <div class="w-6 h-6 rounded-full bg-base-300 flex items-center justify-center">
+                    <User :size="12" class="opacity-40" />
+                  </div>
+                  <span class="text-xs font-medium">Unassigned</span>
+                </a>
+              </li>
+              <div class="divider my-1 opacity-10"></div>
+              <li v-for="member in workspaceStore.activeWorkspace?.users" :key="member.id">
+                <a @click="form.assigned_to = member.id" class="flex items-center gap-3 py-2">
+                  <div class="avatar w-6 h-6 rounded-full overflow-hidden">
+                    <img :src="`https://api.dicebear.com/7.x/avataaars/svg?seed=${member.name}`" />
+                  </div>
+                  <span class="text-xs font-medium">{{ member.name }}</span>
+                  <div v-if="form.assigned_to === member.id" class="ml-auto w-2 h-2 bg-primary rounded-full"></div>
+                </a>
+              </li>
+            </ul>
           </div>
         </div>
       </div>

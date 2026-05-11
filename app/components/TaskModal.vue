@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { X, Calendar, Tag, User, AlignLeft, MessageSquare, Paperclip, Trash2, Loader2, ChevronDown } from 'lucide-vue-next';
 import { useBoardStore } from '~/stores/boardStore';
+import { useWorkspaceStore } from '~/stores/workspaceStore';
 import { useToastStore } from '~/stores/toastStore';
 import { useConfirm } from '~/composables/useConfirm';
 
@@ -17,6 +18,7 @@ const props = defineProps({
 
 const emit = defineEmits(['close', 'update']);
 const boardStore = useBoardStore();
+const workspaceStore = useWorkspaceStore();
 const toastStore = useToastStore();
 const { confirm } = useConfirm();
 const isDeleting = ref(false);
@@ -32,6 +34,7 @@ const handleSave = async () => {
       description: props.task.description,
       priority: props.task.priority,
       due_date: props.task.due_date,
+      assigned_to: props.task.assigned_to,
     });
     closeModal();
   } catch (error) {
@@ -140,10 +143,38 @@ const handleDelete = async () => {
             <div class="space-y-3">
               <div class="flex items-center justify-between text-xs">
                 <span class="text-base-content/60 flex items-center gap-2"><User :size="14" /> Assignee</span>
-                <div v-if="task.assignee" class="avatar border-2 border-base-100 w-6 h-6 rounded-full overflow-hidden" :title="task.assignee.name">
-                  <img :src="`https://api.dicebear.com/7.x/avataaars/svg?seed=${task.assignee.name}`" />
+                <div class="dropdown dropdown-end">
+                  <div tabindex="0" class="flex items-center gap-2 cursor-pointer hover:bg-base-300/50 p-1 rounded-lg transition-colors">
+                    <div v-if="task.assignee" class="avatar border-2 border-base-100 w-6 h-6 rounded-full overflow-hidden" :title="task.assignee.name">
+                      <img :src="`https://api.dicebear.com/7.x/avataaars/svg?seed=${task.assignee.name}`" />
+                    </div>
+                    <span :class="['font-bold', task.assignee ? '' : 'text-base-content/30 italic']">
+                      {{ task.assignee?.name || 'Unassigned' }}
+                    </span>
+                    <ChevronDown :size="12" class="opacity-40" />
+                  </div>
+                  <ul tabindex="0" class="dropdown-content z-[50] menu p-2 shadow-xl bg-base-100 rounded-2xl w-56 mt-1 border border-base-300">
+                    <li class="menu-title px-4 py-2 opacity-50 text-[10px] font-black uppercase tracking-widest">Assign to</li>
+                    <li>
+                      <a @click="task.assigned_to = null; task.assignee = undefined" class="flex items-center gap-3 py-2">
+                        <div class="w-6 h-6 rounded-full bg-base-300 flex items-center justify-center">
+                          <User :size="12" class="opacity-40" />
+                        </div>
+                        <span class="text-xs font-medium">Unassigned</span>
+                      </a>
+                    </li>
+                    <div class="divider my-1 opacity-10"></div>
+                    <li v-for="member in workspaceStore.activeWorkspace?.users" :key="member.id">
+                      <a @click="task.assigned_to = member.id; task.assignee = member" class="flex items-center gap-3 py-2">
+                        <div class="avatar w-6 h-6 rounded-full overflow-hidden">
+                          <img :src="`https://api.dicebear.com/7.x/avataaars/svg?seed=${member.name}`" />
+                        </div>
+                        <span class="text-xs font-medium">{{ member.name }}</span>
+                        <div v-if="task.assigned_to === member.id" class="ml-auto w-2 h-2 bg-primary rounded-full"></div>
+                      </a>
+                    </li>
+                  </ul>
                 </div>
-                <span v-else class="text-xs text-base-content/30 italic">Unassigned</span>
               </div>
 
               <div class="flex items-center justify-between text-xs">

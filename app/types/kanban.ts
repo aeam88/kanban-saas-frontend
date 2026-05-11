@@ -45,7 +45,7 @@ export interface Task {
   description?: string;
   position: number;
   priority?: 'low' | 'medium' | 'high';
-  assigned_to?: number;
+  assigned_to?: number | null;
   due_date?: string;
   status?: string;
   assignee?: User;

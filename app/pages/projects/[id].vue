@@ -31,6 +31,12 @@ onMounted(() => {
   }
 });
 
+watch(() => boardStore.currentProject, (newProject) => {
+  if (newProject?.workspace_id) {
+    workspaceStore.setActiveWorkspace(newProject.workspace_id);
+  }
+}, { immediate: true });
+
 const project = computed(() => boardStore.currentProject);
 const boardRef = ref();
 const isTaskModalOpen = ref(false);
