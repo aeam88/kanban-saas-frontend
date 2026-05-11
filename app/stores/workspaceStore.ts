@@ -34,8 +34,9 @@ export const useWorkspaceStore = defineStore('workspace', () => {
     const api = useApi();
     try {
       const response = await api.post('/workspaces', { name });
-      workspaces.value.push(response.data);
-      return response.data;
+      const newWS = response.data?.data || response.data?.workspace || response.data;
+      workspaces.value.push(newWS);
+      return newWS;
     } catch (error) {
       console.error('Failed to create workspace', error);
       throw error;
@@ -50,12 +51,14 @@ export const useWorkspaceStore = defineStore('workspace', () => {
         ...data
       });
 
+      const newProject = response.data?.data || response.data?.project || response.data;
+
       if (activeWorkspace.value && activeWorkspace.value.id === workspaceId) {
         if (!activeWorkspace.value.projects) activeWorkspace.value.projects = [];
-        activeWorkspace.value.projects.push(response.data);
+        activeWorkspace.value.projects.push(newProject);
       }
 
-      return response.data;
+      return newProject;
     } catch (error) {
       console.error('Failed to create project', error);
       throw error;
@@ -66,7 +69,7 @@ export const useWorkspaceStore = defineStore('workspace', () => {
     const api = useApi();
     try {
       const response = await api.get(`/workspaces/${id}`);
-      activeWorkspace.value = response.data;
+      activeWorkspace.value = response.data?.data || response.data?.workspace || response.data;
     } catch (error) {
       console.error('Failed to set active workspace', error);
     }
@@ -100,6 +103,28 @@ export const useWorkspaceStore = defineStore('workspace', () => {
     }
   }
 
+  async function updateWorkspace(id: number | string, data: { name: string, description?: string }) {
+    const api = useApi();
+    try {
+      const response = await api.put(`/workspaces/${id}`, data);
+      const updatedWorkspace = response.data?.data || response.data;
+      
+      // Re-fetch the full workspace to ensure all relations and counts are up to date
+      await setActiveWorkspace(id);
+      
+      // Update the list too
+      const index = workspaces.value.findIndex(ws => ws.id === (typeof id === 'string' ? parseInt(id) : id));
+      if (index !== -1 && activeWorkspace.value) {
+        workspaces.value[index] = { ...activeWorkspace.value };
+      }
+      
+      return updatedWorkspace;
+    } catch (error) {
+      console.error('Failed to update workspace', error);
+      throw error;
+    }
+  }
+
   return {
     workspaces,
     activeWorkspace,
@@ -110,5 +135,6 @@ export const useWorkspaceStore = defineStore('workspace', () => {
     setActiveWorkspace,
     deleteWorkspace,
     inviteMember,
+    updateWorkspace,
   };
 });

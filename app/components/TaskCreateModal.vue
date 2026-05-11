@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { X, Type, AlignLeft, Flag, Loader2, User, ChevronDown } from 'lucide-vue-next';
+import { X, Type, AlignLeft, Flag, Loader2, User, ChevronDown, Calendar } from 'lucide-vue-next';
 import { useBoardStore } from '~/stores/boardStore';
 import { useWorkspaceStore } from '~/stores/workspaceStore';
 
@@ -19,7 +19,8 @@ const form = ref({
   title: '',
   description: '',
   priority: 'medium' as 'low' | 'medium' | 'high',
-  assigned_to: null as number | null
+  assigned_to: null as number | null,
+  due_date: new Date().toISOString().split('T')[0]
 });
 
 const selectedAssignee = computed(() => {
@@ -35,7 +36,8 @@ const resetForm = () => {
     title: '',
     description: '',
     priority: 'medium',
-    assigned_to: null
+    assigned_to: null,
+    due_date: new Date().toISOString().split('T')[0]
   };
   error.value = '';
 };
@@ -128,6 +130,17 @@ const handleSubmit = async () => {
               {{ p }}
             </button>
           </div>
+        </div>
+
+        <div class="space-y-2">
+          <label class="text-[10px] font-black text-base-content/40 uppercase tracking-widest flex items-center gap-2 px-1">
+            <Calendar :size="12" /> Due Date
+          </label>
+          <input 
+            v-model="form.due_date"
+            type="date" 
+            class="input input-bordered w-full bg-base-200/30 border-base-300 focus:border-primary focus:ring-2 focus:ring-primary/20 rounded-2xl transition-all font-medium"
+          />
         </div>
 
         <div class="space-y-2">

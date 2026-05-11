@@ -26,6 +26,13 @@ const inviteForm = ref({
   role: 'member'
 });
 
+const isEditModalOpen = ref(false);
+const isUpdating = ref(false);
+const editWorkspaceForm = ref({
+  name: '',
+  description: ''
+});
+
 onMounted(() => {
   const id = route.params.id as string;
   if (id) {
@@ -60,8 +67,17 @@ const currentUserMember = computed(() => {
 
 const isAdmin = computed(() => {
   if (!workspace.value || !authStore.user) return false;
-  if (workspace.value.owner_id === authStore.user.id) return true;
+  const userId = Number(authStore.user.id);
+  const ownerId = Number(workspace.value.owner_id);
+  if (ownerId === userId) return true;
   return currentUserMember.value?.pivot?.role === 'admin';
+});
+
+const isOwner = computed(() => {
+  if (!workspace.value || !authStore.user) return false;
+  const userId = Number(authStore.user.id);
+  const ownerId = Number(workspace.value.owner_id);
+  return ownerId === userId;
 });
 
 const canDelete = computed(() => {
@@ -115,6 +131,34 @@ async function handleInviteMember() {
     isInviting.value = false;
   }
 }
+
+function openEditModal() {
+  if (!workspace.value) return;
+  editWorkspaceForm.value = {
+    name: workspace.value.name,
+    description: workspace.value.description || ''
+  };
+  isEditModalOpen.value = true;
+}
+
+async function handleUpdateWorkspace() {
+  if (!isOwner.value || !editWorkspaceForm.value.name.trim() || !workspace.value) return;
+  
+  isUpdating.value = true;
+  try {
+    await workspaceStore.updateWorkspace(workspace.value.id, {
+      name: editWorkspaceForm.value.name,
+      description: editWorkspaceForm.value.description
+    });
+    toast.success('Workspace updated successfully');
+    isEditModalOpen.value = false;
+  } catch (error: any) {
+    console.error('Failed to update workspace', error);
+    toast.error(error.response?.data?.message || 'Failed to update workspace');
+  } finally {
+    isUpdating.value = false;
+  }
+}
 </script>
 
 <template>
@@ -154,7 +198,7 @@ async function handleInviteMember() {
           </label>
           <ul tabindex="0" class="dropdown-content z-[20] menu p-2 shadow-2xl bg-base-100 rounded-box w-52 border border-base-300 mt-2">
             <li class="menu-title opacity-50">Workspace Settings</li>
-            <li><a><Settings :size="16" /> Edit Details</a></li>
+            <li v-if="isOwner"><a @click="openEditModal"><Settings :size="16" /> Edit Details</a></li>
             <div class="divider my-1"></div>
             <li :class="{ 'disabled': !canDelete }">
               <a 
@@ -357,6 +401,62 @@ async function handleInviteMember() {
           </form>
         </div>
         <div class="modal-backdrop bg-base-900/40 backdrop-blur-sm" @click="isInviteModalOpen = false"></div>
+      </div>
+
+      <!-- Edit Workspace Modal -->
+      <div class="modal" :class="{ 'modal-open': isEditModalOpen }">
+        <div class="modal-box bg-base-100 border border-base-300 shadow-2xl p-0 overflow-hidden">
+          <div class="bg-primary p-6 text-primary-content">
+            <h3 class="font-black text-2xl tracking-tight">Edit Workspace</h3>
+            <p class="text-primary-content/70 text-sm font-medium">Update the details for this workspace.</p>
+          </div>
+          
+          <form @submit.prevent="handleUpdateWorkspace" class="p-8 space-y-4">
+            <div class="form-control">
+              <label class="label">
+                <span class="label-text font-bold">Workspace Name</span>
+              </label>
+              <input 
+                v-model="editWorkspaceForm.name"
+                type="text" 
+                placeholder="Workspace Name" 
+                class="input input-bordered w-full bg-base-200 border-base-300 focus:border-primary"
+                required
+              />
+            </div>
+
+            <div class="form-control">
+              <label class="label">
+                <span class="label-text font-bold">Description (Optional)</span>
+              </label>
+              <textarea 
+                v-model="editWorkspaceForm.description"
+                placeholder="What is this workspace for?" 
+                class="textarea textarea-bordered w-full bg-base-200 border-base-300 focus:border-primary h-24"
+              ></textarea>
+            </div>
+
+            <div class="modal-action flex gap-3 mt-8">
+              <button 
+                type="button" 
+                @click="isEditModalOpen = false" 
+                class="btn btn-ghost flex-1 font-bold"
+                :disabled="isUpdating"
+              >
+                Cancel
+              </button>
+              <button 
+                type="submit" 
+                class="btn btn-primary flex-1 shadow-lg shadow-primary/20 font-bold"
+                :disabled="isUpdating || !editWorkspaceForm.name.trim()"
+              >
+                <span v-if="isUpdating" class="loading loading-spinner loading-sm"></span>
+                <span v-else>Save Changes</span>
+              </button>
+            </div>
+          </form>
+        </div>
+        <div class="modal-backdrop bg-base-900/40 backdrop-blur-sm" @click="isEditModalOpen = false"></div>
       </div>
     </ClientOnly>
   </div>

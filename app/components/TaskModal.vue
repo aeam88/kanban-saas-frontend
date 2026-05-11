@@ -24,6 +24,16 @@ const { confirm } = useConfirm();
 const isDeleting = ref(false);
 const isSaving = ref(false);
 
+const formattedDueDate = computed({
+  get: () => {
+    if (!props.task.due_date) return '';
+    return props.task.due_date.split('T')[0];
+  },
+  set: (val) => {
+    props.task.due_date = val;
+  }
+});
+
 const closeModal = () => emit('close');
 
 const handleSave = async () => {
@@ -179,7 +189,11 @@ const handleDelete = async () => {
 
               <div class="flex items-center justify-between text-xs">
                 <span class="text-base-content/60 flex items-center gap-2"><Calendar :size="14" /> Due Date</span>
-                <span class="font-bold">{{ new Date(task.due_date).toLocaleDateString() }}</span>
+                <input 
+                  type="date" 
+                  v-model="formattedDueDate"
+                  class="input input-ghost input-xs font-bold text-right focus:bg-base-100 focus:border-base-300"
+                />
               </div>
 
               <div class="flex items-center justify-between text-xs">
