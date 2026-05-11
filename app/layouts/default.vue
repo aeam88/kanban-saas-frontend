@@ -3,6 +3,12 @@ import { useAuthStore } from '~/stores/authStore';
 import { LayoutDashboard, FolderKanban, LogOut, User, Settings } from 'lucide-vue-next';
 
 const auth = useAuthStore();
+
+onMounted(() => {
+  if (auth.isAuthenticated && !auth.user) {
+    auth.fetchUser();
+  }
+});
 </script>
 
 <template>

@@ -50,9 +50,11 @@ export const useAuthStore = defineStore('auth', () => {
     try {
       const response = await api.get('/user');
       user.value = response.data;
-    } catch (error) {
-      token.value = null;
-      user.value = null;
+    } catch (error: any) {
+      if (error.response?.status === 401) {
+        token.value = null;
+        user.value = null;
+      }
     }
   }
 
