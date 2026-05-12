@@ -4,6 +4,7 @@ import { useAuthStore } from '~/stores/authStore';
 import { useConfirmStore } from '~/stores/confirmStore';
 import { useToastStore } from '~/stores/toastStore';
 import { Plus, FolderKanban, Users, Settings, MoreVertical, Calendar, Trash2 } from 'lucide-vue-next';
+import { useTimeAgo } from '@vueuse/core';
 
 const route = useRoute();
 const router = useRouter();
@@ -32,6 +33,23 @@ const editWorkspaceForm = ref({
   name: '',
   description: ''
 });
+
+function formatTimeAgo(dateString: string | undefined) {
+  if (!dateString) return '';
+  const date = new Date(dateString);
+  const now = new Date();
+  const diff = now.getTime() - date.getTime();
+  
+  const seconds = Math.floor(diff / 1000);
+  const minutes = Math.floor(seconds / 60);
+  const hours = Math.floor(minutes / 60);
+  const days = Math.floor(hours / 24);
+  
+  if (days > 0) return `${days}d ago`;
+  if (hours > 0) return `${hours}h ago`;
+  if (minutes > 0) return `${minutes}m ago`;
+  return 'Just now';
+}
 
 onMounted(() => {
   const id = route.params.id as string;
@@ -256,7 +274,7 @@ async function handleUpdateWorkspace() {
                   <span class="text-[10px] font-bold text-base-content/30 uppercase">+{{ project.tasks_count || 0 }} Tasks</span>
                 </div>
                 <div class="text-[10px] font-bold text-base-content/40 flex items-center gap-1">
-                  <Calendar :size="12" /> Updated 2d ago
+                  <Calendar :size="12" /> Updated {{ formatTimeAgo(project.updated_at) }}
                 </div>
               </div>
             </div>
