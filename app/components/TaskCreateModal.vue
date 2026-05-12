@@ -70,8 +70,8 @@ const handleSubmit = async () => {
 
 <template>
   <div v-if="isOpen" class="modal modal-open">
-    <div class="modal-box max-w-lg p-0 bg-base-100 border border-base-300 shadow-2xl rounded-3xl overflow-hidden animate-in zoom-in duration-300">
-      <div class="bg-base-200/50 px-8 py-6 border-b border-base-300 flex justify-between items-center">
+    <div class="modal-box max-w-lg p-0 bg-base-100 border border-base-300 shadow-2xl rounded-3xl animate-in zoom-in duration-300">
+      <div class="bg-base-200/50 px-8 py-6 border-b border-base-300 flex justify-between items-center rounded-t-3xl">
         <h2 class="text-xl font-black tracking-tight flex items-center gap-2">
           <div class="w-2 h-6 bg-primary rounded-full"></div>
           Create New Task
@@ -187,7 +187,7 @@ const handleSubmit = async () => {
       </div>
 
       <!-- Modal Footer -->
-      <div class="bg-base-200/50 px-8 py-6 border-t border-base-300 flex justify-end gap-3">
+      <div class="bg-base-200/50 px-8 py-6 border-t border-base-300 flex justify-end gap-3 rounded-b-3xl">
         <button @click="handleClose" class="btn btn-ghost rounded-2xl font-bold">Cancel</button>
         <button 
           @click="handleSubmit" 
