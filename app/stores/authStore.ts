@@ -58,6 +58,18 @@ export const useAuthStore = defineStore('auth', () => {
     }
   }
 
+  async function updateProfile(data: { name: string, email: string }) {
+    const api = useApi();
+    try {
+      const response = await api.put('/user/profile', data);
+      user.value = response.data?.data || response.data?.user || response.data;
+      return user.value;
+    } catch (error) {
+      console.error('Profile update failed', error);
+      throw error;
+    }
+  }
+
   return {
     user,
     token,
@@ -66,5 +78,6 @@ export const useAuthStore = defineStore('auth', () => {
     register,
     logout,
     fetchUser,
+    updateProfile,
   };
 });
