@@ -36,12 +36,37 @@ const allTasks = computed(() => {
 
 const getTaskPosition = (task: any) => {
   if (!task.due_date) return null;
-  const dueDate = new Date(task.due_date);
-  if (dueDate.getMonth() !== currentMonth.value || dueDate.getFullYear() !== currentYear.value) return null;
   
-  const day = dueDate.getDate();
-  const left = (day - 1) * 120; 
-  return { left: `${left}px`, width: '110px' };
+  try {
+    const cleanDate = task.due_date.trim().split('T')[0];
+    if (!cleanDate) return null;
+    
+    const parts = cleanDate.includes('-') ? cleanDate.split('-') : cleanDate.split('/');
+    let dueDate: Date | null = null;
+
+    if (parts.length === 3) {
+      const year = Number(parts[0]);
+      const month = Number(parts[1]);
+      const dayNum = Number(parts[2]);
+      if (!isNaN(year) && !isNaN(month) && !isNaN(dayNum)) {
+        dueDate = new Date(year, month - 1, dayNum);
+      }
+    }
+
+    if (!dueDate || isNaN(dueDate.getTime())) {
+      dueDate = new Date(task.due_date);
+    }
+
+    if (isNaN(dueDate.getTime())) return null;
+
+    if (dueDate.getMonth() !== currentMonth.value || dueDate.getFullYear() !== currentYear.value) return null;
+    
+    const day = dueDate.getDate();
+    const left = (day - 1) * 120; 
+    return { left: `${left}px`, width: '110px' };
+  } catch (e) {
+    return null;
+  }
 };
 
 const nextMonth = () => {

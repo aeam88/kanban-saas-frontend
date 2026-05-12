@@ -14,6 +14,31 @@ const priorityClass = (priority?: string) => {
     default: return 'text-success';
   }
 };
+
+const formatDate = (dateString: string | undefined) => {
+  if (!dateString) return 'No date';
+  try {
+    const cleanDate = dateString.trim().split('T')[0];
+    if (!cleanDate) return 'No date';
+    const parts = cleanDate.includes('-') ? cleanDate.split('-') : cleanDate.split('/');
+    if (parts.length === 3) {
+      const year = Number(parts[0]);
+      const month = Number(parts[1]);
+      const day = Number(parts[2]);
+      if (!isNaN(year) && !isNaN(month) && !isNaN(day)) {
+        const date = new Date(year, month - 1, day);
+        if (!isNaN(date.getTime())) {
+          return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+        }
+      }
+    }
+    const fallbackDate = new Date(dateString);
+    if (!isNaN(fallbackDate.getTime())) {
+      return fallbackDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+    }
+  } catch (e) {}
+  return 'No date';
+};
 </script>
 
 <template>
@@ -75,7 +100,7 @@ const priorityClass = (priority?: string) => {
             <td class="px-6 py-4">
               <div class="flex items-center gap-2 text-xs text-base-content/60">
                 <Calendar :size="14" />
-                {{ task.due_date ? new Date(task.due_date).toLocaleDateString() : 'No date' }}
+                {{ formatDate(task.due_date) }}
               </div>
             </td>
             <td class="px-6 py-4 text-right">
