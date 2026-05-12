@@ -78,8 +78,8 @@ const handleDelete = async () => {
 
 <template>
   <div v-if="isOpen" class="modal modal-open">
-    <div class="modal-box max-w-3xl p-0 bg-base-100 border border-base-300 shadow-2xl rounded-3xl overflow-hidden">
-      <div class="bg-base-200/50 px-8 py-6 border-b border-base-300 flex justify-between items-start">
+    <div class="modal-box max-w-3xl p-0 bg-base-100 border border-base-300 shadow-2xl rounded-3xl">
+      <div class="bg-base-200/50 px-8 py-6 border-b border-base-300 flex justify-between items-start rounded-t-3xl">
         <div class="space-y-1">
           <div class="flex items-center gap-2">
             <div class="dropdown dropdown-bottom">
@@ -146,7 +146,7 @@ const handleDelete = async () => {
             </div>
           </section>
         </div>
-        <div class="bg-base-200/30 p-8 border-l border-base-300 space-y-6">
+        <div class="bg-base-200/30 p-8 border-l border-base-300 space-y-6 rounded-br-3xl">
           <div class="space-y-4">
             <h3 class="text-[10px] font-black text-base-content/40 uppercase tracking-widest">Details</h3>
             
