@@ -185,8 +185,6 @@ const handleSubmit = async () => {
           </div>
         </div>
       </div>
-
-      <!-- Modal Footer -->
       <div class="bg-base-200/50 px-8 py-6 border-t border-base-300 flex justify-end gap-3 rounded-b-3xl">
         <button @click="handleClose" class="btn btn-ghost rounded-2xl font-bold">Cancel</button>
         <button 

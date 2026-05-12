@@ -108,16 +108,14 @@ export const useWorkspaceStore = defineStore('workspace', () => {
     try {
       const response = await api.put(`/workspaces/${id}`, data);
       const updatedWorkspace = response.data?.data || response.data;
-      
-      // Re-fetch the full workspace to ensure all relations and counts are up to date
+
       await setActiveWorkspace(id);
-      
-      // Update the list too
+
       const index = workspaces.value.findIndex(ws => ws.id === (typeof id === 'string' ? parseInt(id) : id));
       if (index !== -1 && activeWorkspace.value) {
         workspaces.value[index] = { ...activeWorkspace.value };
       }
-      
+
       return updatedWorkspace;
     } catch (error) {
       console.error('Failed to update workspace', error);

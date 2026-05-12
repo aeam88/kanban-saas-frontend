@@ -420,8 +420,6 @@ async function handleUpdateWorkspace() {
         </div>
         <div class="modal-backdrop bg-base-900/40 backdrop-blur-sm" @click="isInviteModalOpen = false"></div>
       </div>
-
-      <!-- Edit Workspace Modal -->
       <div class="modal" :class="{ 'modal-open': isEditModalOpen }">
         <div class="modal-box bg-base-100 border border-base-300 shadow-2xl p-0 overflow-hidden">
           <div class="bg-primary p-6 text-primary-content">

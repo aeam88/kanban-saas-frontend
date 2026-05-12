@@ -39,7 +39,7 @@ onMounted(() => {
               </label>
               <ul tabindex="0" class="mt-3 z-[1] p-2 shadow-xl menu menu-sm dropdown-content bg-base-100 rounded-box w-52 border border-base-300">
                 <li class="menu-title opacity-50">Account</li>
-                <li><a><User :size="16" /> Profile</a></li>
+                <li><NuxtLink to="/profile"><User :size="16" /> Profile</NuxtLink></li>
                 <li><a><Settings :size="16" /> Settings</a></li>
                 <div class="divider my-1"></div>
                 <li><a @click="auth.logout" class="text-error"><LogOut :size="16" /> Logout</a></li>
