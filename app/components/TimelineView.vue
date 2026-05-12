@@ -122,24 +122,7 @@ const prevMonth = () => {
           <div v-for="i in dates.length" :key="i" class="flex-none w-[120px] h-full border-r border-base-200/50"></div>
         </div>
         <div class="space-y-4 relative z-10">
-          <template v-for="task in allTasks" :key="task.id">
-            <div 
-              v-if="getTaskPosition(task)"
-              @click="$emit('edit-task', task)"
-              class="absolute h-14 rounded-2xl p-3 border border-base-300 shadow-sm hover:shadow-md transition-all cursor-pointer group bg-base-100 flex flex-col justify-center overflow-hidden"
-              :style="getTaskPosition(task)"
-            >
-              <div class="flex items-center gap-2 mb-1">
-                <div class="w-1.5 h-1.5 rounded-full" :class="[task.priority === 'high' ? 'bg-error' : task.priority === 'medium' ? 'bg-warning' : 'bg-success']"></div>
-                <span class="text-[9px] font-black uppercase tracking-widest text-base-content/40 truncate">{{ task.columnName }}</span>
-              </div>
-              <h4 class="text-xs font-bold truncate">{{ task.title }}</h4>
-
-              <div class="absolute inset-0 bg-primary/0 group-hover:bg-primary/5 transition-colors"></div>
-            </div>
-          </template>
-          
-          <div v-for="(task, index) in allTasks.filter(t => !!getTaskPosition(t))" 
+          <div v-for="task in allTasks.filter(t => !!getTaskPosition(t))" 
                :key="task.id"
                @click="$emit('edit-task', task)"
                class="h-16 group relative"
