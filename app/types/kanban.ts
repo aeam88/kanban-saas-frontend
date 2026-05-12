@@ -28,6 +28,7 @@ export interface Project {
   workspace?: Workspace;
   boards?: Board[];
   tasks_count?: number;
+  updated_at?: string;
 }
 
 export interface Board {
