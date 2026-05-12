@@ -1,12 +1,10 @@
 <script setup lang="ts">
 import { Calendar, GripVertical, MessageSquare, Tag } from 'lucide-vue-next';
+import type { Task } from '~/types/kanban';
 
-const props = defineProps({
-  task: {
-    type: Object,
-    required: true
-  }
-});
+const props = defineProps<{
+  task: Task
+}>();
 
 const priorityClass = computed(() => {
   switch (props.task.priority) {
@@ -17,6 +15,31 @@ const priorityClass = computed(() => {
 });
 
 defineEmits(['click']);
+
+const formatDate = (dateString: string | undefined) => {
+  if (!dateString) return '';
+  try {
+    const cleanDate = dateString.trim().split('T')[0];
+    if (!cleanDate) return '';
+    const parts = cleanDate.includes('-') ? cleanDate.split('-') : cleanDate.split('/');
+    if (parts.length === 3) {
+      const year = Number(parts[0]);
+      const month = Number(parts[1]);
+      const day = Number(parts[2]);
+      if (!isNaN(year) && !isNaN(month) && !isNaN(day)) {
+        const date = new Date(year, month - 1, day);
+        if (!isNaN(date.getTime())) {
+          return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+        }
+      }
+    }
+    const fallbackDate = new Date(dateString);
+    if (!isNaN(fallbackDate.getTime())) {
+      return fallbackDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+    }
+  } catch (e) {}
+  return '';
+};
 </script>
 
 
@@ -51,7 +74,7 @@ defineEmits(['click']);
         <div class="flex items-center gap-3 text-base-content/40">
           <div class="flex items-center gap-1 text-[10px]">
             <Calendar :size="12" />
-            <span>{{ new Date(task.due_date).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) }}</span>
+            <span>{{ formatDate(task.due_date) }}</span>
           </div>
           <div v-if="task.comments_count" class="flex items-center gap-1 text-[10px]">
             <MessageSquare :size="12" />
