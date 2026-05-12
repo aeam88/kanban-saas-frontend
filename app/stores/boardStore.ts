@@ -195,6 +195,23 @@ export const useBoardStore = defineStore('board', () => {
     }
   }
 
+  async function updateProject(projectId: number | string, data: { name: string, description?: string }) {
+    const api = useApi();
+    try {
+      const response = await api.put(`/projects/${projectId}`, data);
+      const updatedProject = response.data?.data || response.data?.project || response.data;
+      
+      if (currentProject.value && currentProject.value.id === projectId) {
+        currentProject.value = { ...currentProject.value, ...updatedProject };
+      }
+      
+      return updatedProject;
+    } catch (error) {
+      console.error('Failed to update project', error);
+      throw error;
+    }
+  }
+
   const searchQuery = ref('');
   const filterPriority = ref<string | null>(null);
   const sortBy = ref<'position' | 'priority' | 'due_date' | 'title'>('position');
@@ -251,6 +268,7 @@ export const useBoardStore = defineStore('board', () => {
     updateTask,
     deleteColumn,
     deleteProject,
+    updateProject,
   };
 });
 

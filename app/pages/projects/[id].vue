@@ -10,8 +10,10 @@ import {
   ChevronRight, 
   MoreHorizontal,
   LayoutDashboard,
-  Trash2
+  Trash2,
+  Loader2
 } from 'lucide-vue-next';
+import { useAuthStore } from '~/stores/authStore';
 import { useToastStore } from '~/stores/toastStore';
 import TaskListView from '~/components/TaskListView.vue';
 import TimelineView from '~/components/TimelineView.vue';
@@ -23,6 +25,7 @@ const workspaceStore = useWorkspaceStore();
 const toastStore = useToastStore();
 const router = useRouter();
 const { confirm } = useConfirm();
+const authStore = useAuthStore();
 
 onMounted(() => {
   const id = route.params.id as string;
@@ -42,6 +45,50 @@ const boardRef = ref();
 const isTaskModalOpen = ref(false);
 const selectedTask = ref<any>(null);
 const viewMode = ref<'board' | 'list' | 'timeline'>('board');
+
+const isEditModalOpen = ref(false);
+const isUpdating = ref(false);
+const editProjectForm = ref({
+  name: '',
+  description: ''
+});
+
+const isAdmin = computed(() => {
+  if (!project.value?.workspace || !authStore.user) return false;
+  const userId = Number(authStore.user.id);
+  const ownerId = Number(project.value.workspace.owner_id);
+  if (ownerId === userId) return true;
+  
+  const member = project.value.workspace.users?.find(u => u.id === userId);
+  return member?.pivot?.role === 'admin';
+});
+
+const openEditModal = () => {
+  if (!project.value) return;
+  editProjectForm.value = {
+    name: project.value.name,
+    description: project.value.description || ''
+  };
+  isEditModalOpen.value = true;
+};
+
+const handleUpdateProject = async () => {
+  if (!project.value || !editProjectForm.value.name.trim()) return;
+  
+  isUpdating.value = true;
+  try {
+    await boardStore.updateProject(project.value.id, {
+      name: editProjectForm.value.name,
+      description: editProjectForm.value.description
+    });
+    toastStore.success('Project updated successfully');
+    isEditModalOpen.value = false;
+  } catch (error: any) {
+    toastStore.error(error.response?.data?.message || 'Failed to update project');
+  } finally {
+    isUpdating.value = false;
+  }
+};
 
 const handleEditTask = (task: any) => {
   selectedTask.value = task;
@@ -128,7 +175,14 @@ const handleDeleteProject = async () => {
           </button>
           <ul tabindex="0" class="dropdown-content z-[30] menu p-2 shadow-xl bg-base-100 rounded-box w-56 mt-2 border border-base-300">
             <li class="menu-title px-4 py-2 opacity-50 text-[10px] font-black uppercase tracking-widest">Project Settings</li>
-            <li>
+            <li v-if="isAdmin">
+              <button @click="openEditModal" class="flex items-center gap-2">
+                <Settings :size="14" />
+                Edit Details
+              </button>
+            </li>
+            <div v-if="isAdmin" class="divider my-1 opacity-10"></div>
+            <li v-if="isAdmin">
               <button 
                 @click="handleDeleteProject" 
                 class="text-error flex items-center gap-2 hover:bg-error/10"
@@ -140,6 +194,9 @@ const handleDeleteProject = async () => {
               <div v-if="boardStore.columns.length > 0" class="px-4 py-1 text-[10px] text-error font-medium italic">
                 (Empty all lists to delete)
               </div>
+            </li>
+            <li v-if="!isAdmin" class="px-4 py-2 text-xs opacity-50 italic">
+              You don't have permission to modify this project.
             </li>
           </ul>
         </div>
@@ -242,6 +299,63 @@ const handleDeleteProject = async () => {
       :is-open="isTaskModalOpen"
       @close="isTaskModalOpen = false"
     />
+
+    <ClientOnly>
+      <div class="modal" :class="{ 'modal-open': isEditModalOpen }">
+        <div class="modal-box bg-base-100 border border-base-300 shadow-2xl p-0 overflow-hidden">
+          <div class="bg-primary p-6 text-primary-content">
+            <h3 class="font-black text-2xl tracking-tight">Edit Project</h3>
+            <p class="text-primary-content/70 text-sm font-medium">Update the details for this board.</p>
+          </div>
+          
+          <form @submit.prevent="handleUpdateProject" class="p-8 space-y-4">
+            <div class="form-control">
+              <label class="label">
+                <span class="label-text font-bold text-[10px] uppercase tracking-widest text-base-content/40">Project Name</span>
+              </label>
+              <input 
+                v-model="editProjectForm.name"
+                type="text" 
+                placeholder="Project Name" 
+                class="input input-bordered w-full bg-base-200 border-base-300 focus:border-primary rounded-2xl"
+                required
+              />
+            </div>
+
+            <div class="form-control">
+              <label class="label">
+                <span class="label-text font-bold text-[10px] uppercase tracking-widest text-base-content/40">Description (Optional)</span>
+              </label>
+              <textarea 
+                v-model="editProjectForm.description"
+                placeholder="What is this project about?" 
+                class="textarea textarea-bordered w-full bg-base-200 border-base-300 focus:border-primary h-24 rounded-2xl"
+              ></textarea>
+            </div>
+
+            <div class="modal-action flex gap-3 mt-8">
+              <button 
+                type="button" 
+                @click="isEditModalOpen = false" 
+                class="btn btn-ghost flex-1 font-bold rounded-2xl"
+                :disabled="isUpdating"
+              >
+                Cancel
+              </button>
+              <button 
+                type="submit" 
+                class="btn btn-primary flex-1 shadow-lg shadow-primary/20 font-bold rounded-2xl"
+                :disabled="isUpdating || !editProjectForm.name.trim()"
+              >
+                <Loader2 v-if="isUpdating" class="animate-spin" :size="18" />
+                <span v-else>Save Changes</span>
+              </button>
+            </div>
+          </form>
+        </div>
+        <div class="modal-backdrop bg-base-900/40 backdrop-blur-sm" @click="isEditModalOpen = false"></div>
+      </div>
+    </ClientOnly>
   </div>
 </template>
 
