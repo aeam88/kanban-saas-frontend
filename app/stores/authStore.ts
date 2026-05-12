@@ -3,8 +3,8 @@ import { useApi } from '~/composables/useApi';
 import type { User } from '~/types/kanban';
 
 export const useAuthStore = defineStore('auth', () => {
-  const user = ref<User | null>(null);
-  const token = useCookie('auth_token', { maxAge: 60 * 60 * 24 * 7 });
+  const user = useCookie<User | null>('auth_user', { maxAge: 60 * 60 * 24 * 7 });
+  const token = useCookie<string | null>('auth_token', { maxAge: 60 * 60 * 24 * 7 });
   const isAuthenticated = computed(() => !!token.value);
 
   async function login(credentials: Record<string, string>) {
