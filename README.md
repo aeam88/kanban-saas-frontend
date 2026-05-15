@@ -92,6 +92,11 @@ Preview the production build locally:
 npm run preview
 ```
 
+## 🎬 Video
+
+https://github.com/user-attachments/assets/d5cc0fe7-f1a6-48f7-837d-902c573174b1
+
+
 ## 📄 License
 
 This project is proprietary and confidential. All rights reserved. Unauthorized copying, modification, or distribution of this software is strictly prohibited.
