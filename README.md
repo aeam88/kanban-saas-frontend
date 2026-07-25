@@ -94,7 +94,9 @@ npm run preview
 
 ## 🎬 Video
 
-https://github.com/user-attachments/assets/63ce9338-2315-4e3f-abbc-e5bef233ca0d
+https://github.com/user-attachments/assets/8620ef56-0216-4100-9eeb-e636e7e0a9be
+
+
 
 
 ## 📄 License
