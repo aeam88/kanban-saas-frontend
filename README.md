@@ -10,19 +10,18 @@ A professional, high-performance Kanban board application built with **Nuxt 4**,
 
 ## 🔗 Links
 
-- **🌐 Live demo**: https://kanban-saas-frontend.vercel.app
-- **💻 Frontend repository**: https://github.com/aeam88/kanban-saas-frontend
-- **⚙️ Backend repository**: https://github.com/aeam88/kanban-saas-backend
+- ** Live demo**: https://kanban-saas-frontend.vercel.app
+- ** Backend repository**: https://github.com/aeam88/kanban-saas-backend
 
 ## ✨ Features
 
-- **📂 Multi-Workspace Management**: Organize your projects into separate workspaces.
-- **📋 Kanban Boards**: Interactive drag-and-drop boards for tasks and columns using `vuedraggable`.
-- **🔐 Secure Authentication**: Full integration with Laravel Sanctum for secure login and registration.
-- **⚡ Optimistic UI Updates**: Instant feedback on task movements with background synchronization.
-- **🎨 Modern Design System**: Built with TailwindCSS 4 and DaisyUI for a premium, responsive experience.
-- **🌓 Dark Mode Ready**: Fully compatible with modern browser color schemes.
-- **🔔 Real-time Notifications**: Integrated toast system for user feedback.
+- ** Multi-Workspace Management**: Organize your projects into separate workspaces.
+- ** Kanban Boards**: Interactive drag-and-drop boards for tasks and columns using `vuedraggable`.
+- ** Secure Authentication**: Full integration with Laravel Sanctum for secure login and registration.
+- ** Optimistic UI Updates**: Instant feedback on task movements with background synchronization.
+- ** Modern Design System**: Built with TailwindCSS 4 and DaisyUI for a premium, responsive experience.
+- ** Dark Mode Ready**: Fully compatible with modern browser color schemes.
+- ** Real-time Notifications**: Integrated toast system for user feedback.
 
 ## 🛠️ Tech Stack
 
@@ -33,6 +32,42 @@ A professional, high-performance Kanban board application built with **Nuxt 4**,
 - **Drag & Drop**: [VueDraggable](https://github.com/SortableJS/VueDraggable)
 - **HTTP Client**: [Axios](https://axios-http.com/)
 - **Utilities**: [VueUse](https://vueuse.org/)
+
+## 🧠 Technical Highlights
+
+Short version of *how* things are built, not just *what* was used.
+
+### Optimistic UI with snapshot rollback
+
+Board mutations update the local state **first** and reconcile with the API afterwards, so drag & drop feels instant:
+
+1. Before mutating, `moveTask()` takes a deep snapshot of the columns (`JSON.parse(JSON.stringify(columns.value))`) — a deep clone is required because the Pinia refs are live, reactive objects.
+2. The task is spliced out of the source column, inserted at `newIndex` in the target one, and `position` is re-indexed on both columns so the local model stays coherent with what the backend expects.
+3. Only then `PATCH /tasks/:id/move` is fired.
+4. **On failure** the snapshot is restored (`columns.value = originalColumns`), effectively rolling the UI back to the server's last known state, and the error is rethrown so the caller can surface it.
+
+The same pattern is applied to `deleteTask` (shallow snapshot of the column's tasks), `updateTask` (snapshot of the single task, including a locally resolved assignee) and `deleteColumn`. The strategy is chosen per operation: **high-frequency interactions** (drag, delete, edit) are optimistic; **low-frequency/structural ones** (`deleteProject`, `updateProject`) stay pessimistic because the extra latency is imperceptible and the failure modes are more expensive to undo.
+
+### Authentication with Sanctum (Bearer tokens) in Nuxt
+
+- The backend issues a **Sanctum personal access token**. Since the session is token-based (not cookie-session based), there is no CSRF surface: no `XSRF-TOKEN` cookie, no `csrf_token` field — requests are authorized purely through `Authorization: Bearer <token>`, injected by an Axios request interceptor in `useApi()`.
+- The token lives in a Nuxt **`useCookie`** rather than `localStorage`: cookies are readable during SSR and survive hard refreshes, so the session state is available on both server and client without a hydration mismatch. The same applies to the cached `auth_user` (`maxAge: 7 days`).
+- On boot, `fetchUser()` refreshes the profile in the background from the layout's `onMounted()`; a `401` clears both cookies, which automatically flips `isAuthenticated` (a `computed` over the token) and returns the UI to the anonymous state.
+- The auth-dependent navbar is wrapped in `ClientOnly`, and the root `/` page is a pure client-side router gate, to keep SSR markup and client markup in sync.
+
+### Why Pinia, and that store shape
+
+- One **setup-style store per bounded context**: `auth`, `workspace`, `board`, `toast`, `confirm`. Each owns its state, its API calls and its derived state — components never call Axios directly, they dispatch store actions. That keeps the network layer swappable and the components dumb.
+- Derived state lives in the store as `computed`: `filteredColumns` is built from `searchQuery` + `filterPriority` + `sortBy` over a non-mutating copy, so filtering/sorting is **always reversible** (clear the inputs and the original order comes back) and never corrupts `columns`.
+- Cross-store needs are resolved *inside* the action (e.g. `boardStore.updateTask` pulls the assignee from `workspaceStore.activeWorkspace`) instead of importing stores at module level, which avoids circular dependencies.
+
+### Retos y siguientes pasos
+
+- **Error handling centralized**: today a `401` is handled explicitly in `fetchUser()` and rollback errors are rethrown per action. The natural next step is a global Axios *response* interceptor that logs out on `401` and toasts every rolled-back optimistic operation.
+- **Response normalization**: the API returns `{ data }`, `{ project }`, `{ workspaces }` or a bare payload depending on the endpoint; the stores currently normalize with `response.data?.data || response.data`. A small typed adapter would remove that repetition.
+- **Route guards**: protection is client-side (root redirect + layout). Moving it to `definePageMeta({ middleware })` would enforce it during SSR as well.
+- **Token cookie hardening**: `useCookie('auth_token')` is readable by JS; flipping it to `httpOnly` requires moving the API calls behind an SSR proxy route.
+
 
 ## 📂 Project Structure
 
