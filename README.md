@@ -61,7 +61,7 @@ The same pattern is applied to `deleteTask` (shallow snapshot of the column's ta
 - Derived state lives in the store as `computed`: `filteredColumns` is built from `searchQuery` + `filterPriority` + `sortBy` over a non-mutating copy, so filtering/sorting is **always reversible** (clear the inputs and the original order comes back) and never corrupts `columns`.
 - Cross-store needs are resolved *inside* the action (e.g. `boardStore.updateTask` pulls the assignee from `workspaceStore.activeWorkspace`) instead of importing stores at module level, which avoids circular dependencies.
 
-### Retos y siguientes pasos
+### Challenges & next steps
 
 - **Error handling centralized**: today a `401` is handled explicitly in `fetchUser()` and rollback errors are rethrown per action. The natural next step is a global Axios *response* interceptor that logs out on `401` and toasts every rolled-back optimistic operation.
 - **Response normalization**: the API returns `{ data }`, `{ project }`, `{ workspaces }` or a bare payload depending on the endpoint; the stores currently normalize with `response.data?.data || response.data`. A small typed adapter would remove that repetition.
@@ -142,6 +142,8 @@ https://github.com/user-attachments/assets/8620ef56-0216-4100-9eeb-e636e7e0a9be
 
 ## 📄 License
 
-Código disponible para revisión; todos los derechos reservados.
+Code available for review; all rights reserved.
 
-El código fuente se comparte únicamente con fines de evaluación y revisión. No está autorizada su copia, modificación, despliegue ni distribución sin consentimiento expreso del autor.
+The source code is shared solely for evaluation and review purposes. Copying,
+modification, deployment or distribution without the author's explicit consent
+is not permitted.
