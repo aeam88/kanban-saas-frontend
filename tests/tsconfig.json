@@ -1,0 +1,14 @@
+{
+  // Type-checking for the test suite: same rules as the app (strict mode,
+  // `~` alias, Nuxt auto-imports) so tests are validated like real sources.
+  "extends": "../.nuxt/tsconfig.app.json",
+  "include": [
+    "../.nuxt/nuxt.d.ts",
+    "./**/*.ts",
+    "../*.d.ts"
+  ],
+  "exclude": [
+    "../node_modules",
+    "../dist"
+  ]
+}

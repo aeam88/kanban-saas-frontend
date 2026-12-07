@@ -83,7 +83,9 @@ kanban-saas-frontend/
 │   ├── types/        # TypeScript interfaces
 │   └── app.vue       # Main entry point
 ├── public/           # Static assets
+├── tests/            # Vitest unit & component tests
 ├── nuxt.config.ts    # Nuxt configuration
+├── vitest.config.ts  # Vitest configuration
 └── package.json      # Dependencies and scripts
 ```
 
@@ -132,6 +134,40 @@ Preview the production build locally:
 ```bash
 npm run preview
 ```
+
+## 🧪 Testing
+
+Unit and component tests run with [Vitest](https://vitest.dev/) on top of
+[@nuxt/test-utils](https://nuxt.com/docs/getting-started/testing), using the real
+Nuxt environment (auto-imports, aliases, components) and `happy-dom` as the DOM.
+
+```bash
+npm test            # single run
+npm run test:watch  # watch mode
+npm run test:types  # type-check the suite (vue-tsc, strict mode)
+```
+
+```text
+tests/
+├── tsconfig.json      # strict typing for tests (alias `~`, Nuxt auto-imports)
+├── setup.ts           # fresh Pinia instance before every test
+├── boardStore.spec.ts # optimistic UI: moves, rollbacks, filtering/sorting
+├── authStore.spec.ts  # login, session hydration, 401 handling, logout
+└── login.spec.ts      # login page behaviour (demo access, error feedback)
+```
+
+What is covered:
+
+- **Optimistic UI**: the board updates immediately and the rollback path is asserted
+  against a rejected API call (board, column, task state must be restored).
+- **Auth**: token storage, `isAuthenticated`, background `fetchUser()` with `401`
+  cleanup, and a `logout()` that clears the session even when the API fails.
+- **UI**: the login page renders, the hidden demo-access key fills the form, and the
+  error alert appears when credentials are rejected.
+
+API calls are isolated: `~/composables/useApi` is mocked per test file with
+`vi.mock`, so no test ever touches the network.
+
 
 ## 🎬 Video
 
