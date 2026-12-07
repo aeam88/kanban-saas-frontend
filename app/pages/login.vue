@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { useAuthStore } from '~/stores/authStore';
-import { Mail, Lock, LogIn, ArrowRight, LayoutDashboard } from 'lucide-vue-next';
+import { Mail, Lock, LogIn, ArrowRight, LayoutDashboard, KeyRound } from 'lucide-vue-next';
 
 const auth = useAuthStore();
 const email = ref('');
@@ -21,6 +21,11 @@ async function handleLogin() {
   }
 }
 
+function fillDemo() {
+  email.value = 'admin@test.com';
+  password.value = 'password';
+}
+
 definePageMeta({
   layout: false
 });
@@ -34,7 +39,19 @@ definePageMeta({
           <div class="p-4 mb-2 lg:mb-0"></div>
           <div class="text-center lg:text-left">
             <h1 class="text-3xl font-black tracking-tight">Welcome back</h1>
-            <p class="text-base-content/60 text-sm mt-1">Sign in to manage your Kanban boards</p>
+            <p class="text-base-content/60 text-sm mt-1 inline-flex items-center gap-1.5">
+              Sign in to manage your Kanban boards
+              <span class="tooltip tooltip-right" data-tip="Demo: admin@test.com / password">
+                <button
+                  type="button"
+                  class="btn btn-ghost btn-xs btn-circle text-base-content/30 hover:text-base-content/60 p-0"
+                  aria-label="Demo credentials"
+                  @click="fillDemo"
+                >
+                  <KeyRound :size="13" />
+                </button>
+              </span>
+            </p>
           </div>
         </div>
 
@@ -72,9 +89,6 @@ definePageMeta({
                 class="input input-bordered w-full pl-6 bg-base-200 border-base-300 focus:border-primary focus:ring-4 focus:ring-primary/5 transition-all" 
                 required 
               />
-            </div>
-            <div class="w-full flex justify-end mt-2">
-              <a href="#" class="label-text-alt link link-primary no-underline hover:underline">Forgot?</a>
             </div>
           </div>
           <button 
