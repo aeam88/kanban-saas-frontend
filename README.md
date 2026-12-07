@@ -21,7 +21,7 @@ A professional, high-performance Kanban board application built with **Nuxt 4**,
 - ** Optimistic UI Updates**: Instant feedback on task movements with background synchronization.
 - ** Modern Design System**: Built with TailwindCSS 4 and DaisyUI for a premium, responsive experience.
 - ** Dark Mode Ready**: Fully compatible with modern browser color schemes.
-- ** Real-time Notifications**: Integrated toast system for user feedback.
+- ** Toast Notifications**: Integrated toast system for user feedback.
 
 ## 🛠️ Tech Stack
 
