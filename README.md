@@ -8,6 +8,12 @@
 
 A professional, high-performance Kanban board application built with **Nuxt 4**, **TailwindCSS 4**, and **DaisyUI**. Designed for seamless project management and real-time collaboration.
 
+## 🔗 Links
+
+- **🌐 Live demo**: https://kanban-saas-frontend.vercel.app
+- **💻 Frontend repository**: https://github.com/aeam88/kanban-saas-frontend
+- **⚙️ Backend repository**: https://github.com/aeam88/kanban-saas-backend
+
 ## ✨ Features
 
 - **📂 Multi-Workspace Management**: Organize your projects into separate workspaces.
@@ -31,7 +37,7 @@ A professional, high-performance Kanban board application built with **Nuxt 4**,
 ## 📂 Project Structure
 
 ```text
-kanban-front/
+kanban-saas-frontend/
 ├── app/
 │   ├── assets/       # Global styles and assets
 │   ├── components/   # Reusable UI components
@@ -57,8 +63,8 @@ kanban-front/
 
 1. Clone the repository:
    ```bash
-   git clone <repository-url>
-   cd kanban-front
+   git clone https://github.com/aeam88/kanban-saas-frontend.git
+   cd kanban-saas-frontend
    ```
 
 2. Install dependencies:
@@ -101,4 +107,6 @@ https://github.com/user-attachments/assets/8620ef56-0216-4100-9eeb-e636e7e0a9be
 
 ## 📄 License
 
-This project is proprietary and confidential. All rights reserved. Unauthorized copying, modification, or distribution of this software is strictly prohibited.
+Código disponible para revisión; todos los derechos reservados.
+
+El código fuente se comparte únicamente con fines de evaluación y revisión. No está autorizada su copia, modificación, despliegue ni distribución sin consentimiento expreso del autor.
