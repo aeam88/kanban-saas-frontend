@@ -6,180 +6,173 @@
 [![Pinia](https://img.shields.io/badge/Pinia-3.x-FFE162?style=flat-square&logo=pinia&logoColor=black)](https://pinia.vuejs.org/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.x-3178C6?style=flat-square&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 
-A professional, high-performance Kanban board application built with **Nuxt 4**, **TailwindCSS 4**, and **DaisyUI**. Designed for seamless project management and real-time collaboration.
+Aplicación de tableros Kanban profesional y de alto rendimiento, construida con **Nuxt 4**, **TailwindCSS 4** y **DaisyUI**. Pensada para gestionar proyectos sin fricciones y colaborar en tiempo real.
 
-## 🔗 Links
+## 🔗 Enlaces
 
-- ** Live demo**: https://kanban-saas-frontend.vercel.app
-- ** Backend repository**: https://github.com/aeam88/kanban-saas-backend
+- **Demo en vivo**: https://kanban-saas-frontend.vercel.app
+- **Repositorio del backend**: https://github.com/aeam88/kanban-saas-backend
 
-## ✨ Features
+## ✨ Características
 
-- ** Multi-Workspace Management**: Organize your projects into separate workspaces.
-- ** Kanban Boards**: Interactive drag-and-drop boards for tasks and columns using `vuedraggable`.
-- ** Secure Authentication**: Full integration with Laravel Sanctum for secure login and registration.
-- ** Optimistic UI Updates**: Instant feedback on task movements with background synchronization.
-- ** Modern Design System**: Built with TailwindCSS 4 and DaisyUI for a premium, responsive experience.
-- ** Dark Mode Ready**: Fully compatible with modern browser color schemes.
-- ** Toast Notifications**: Integrated toast system for user feedback.
+- **Gestión de múltiples workspaces**: organiza tus proyectos en espacios de trabajo separados.
+- **Tableros Kanban**: columnas y tareas con arrastrar y soltar interactivo usando `vuedraggable`.
+- **Autenticación segura**: integración completa con Laravel Sanctum para login y registro.
+- **UI optimista**: feedback instantáneo al mover tareas, con sincronización en segundo plano.
+- **Sistema de diseño moderno**: hecho con TailwindCSS 4 y DaisyUI para una experiencia premium y responsive.
+- **Modo oscuro**: totalmente compatible con el esquema de color del navegador.
+- **Notificaciones toast**: sistema integrado para dar feedback al usuario.
 
-## 🛠️ Tech Stack
+## 🛠️ Stack tecnológico
 
 - **Framework**: [Nuxt 4](https://nuxt.com/) (Vue.js 3)
-- **State Management**: [Pinia](https://pinia.vuejs.org/)
-- **Styling**: [TailwindCSS 4](https://tailwindcss.com/) & [DaisyUI](https://daisyui.com/)
-- **Icons**: [Lucide Vue Next](https://lucide.dev/)
+- **Gestión de estado**: [Pinia](https://pinia.vuejs.org/)
+- **Estilos**: [TailwindCSS 4](https://tailwindcss.com/) y [DaisyUI](https://daisyui.com/)
+- **Íconos**: [Lucide Vue Next](https://lucide.dev/)
 - **Drag & Drop**: [VueDraggable](https://github.com/SortableJS/VueDraggable)
-- **HTTP Client**: [Axios](https://axios-http.com/)
-- **Utilities**: [VueUse](https://vueuse.org/)
+- **Cliente HTTP**: [Axios](https://axios-http.com/)
+- **Utilidades**: [VueUse](https://vueuse.org/)
 
-## 🧠 Technical Highlights
+## 🧠 Decisiones técnicas
 
-Short version of *how* things are built, not just *what* was used.
+Una versión corta de *cómo* se hicieron las cosas, no solo de *qué* se usó.
 
-### Optimistic UI with snapshot rollback
+### UI optimista con rollback por snapshot
 
-Board mutations update the local state **first** and reconcile with the API afterwards, so drag & drop feels instant:
+Las mutaciones del tablero actualizan el estado local **primero** y recién después reconcilian con la API, así el drag & drop se siente instantáneo:
 
-1. Before mutating, `moveTask()` takes a deep snapshot of the columns (`JSON.parse(JSON.stringify(columns.value))`) — a deep clone is required because the Pinia refs are live, reactive objects.
-2. The task is spliced out of the source column, inserted at `newIndex` in the target one, and `position` is re-indexed on both columns so the local model stays coherent with what the backend expects.
-3. Only then `PATCH /tasks/:id/move` is fired.
-4. **On failure** the snapshot is restored (`columns.value = originalColumns`), effectively rolling the UI back to the server's last known state, and the error is rethrown so the caller can surface it.
+1. Antes de mutar, `moveTask()` toma un snapshot profundo de las columnas (`JSON.parse(JSON.stringify(columns.value))`) — hace falta un clon profundo porque los refs de Pinia son objetos reactivos vivos.
+2. La tarea se extrae de la columna de origen, se inserta en `newIndex` en la columna destino y se re-indexa `position` en ambas columnas, para que el modelo local quede coherente con lo que espera el backend.
+3. Recién ahí se dispara `PATCH /tasks/:id/move`.
+4. **Si falla**, se restaura el snapshot (`columns.value = originalColumns`), lo que devuelve la UI al último estado conocido del servidor, y el error se relanza para que quien lo llamó pueda mostrarlo.
 
-The same pattern is applied to `deleteTask` (shallow snapshot of the column's tasks), `updateTask` (snapshot of the single task, including a locally resolved assignee) and `deleteColumn`. The strategy is chosen per operation: **high-frequency interactions** (drag, delete, edit) are optimistic; **low-frequency/structural ones** (`deleteProject`, `updateProject`) stay pessimistic because the extra latency is imperceptible and the failure modes are more expensive to undo.
+El mismo patrón se aplica en `deleteTask` (snapshot profundo de las tareas de la columna), `updateTask` (snapshot de la tarea puntual, incluyendo el responsable resuelto localmente) y `deleteColumn`. La estrategia se elige por operación: las interacciones de **alta frecuencia** (arrastrar, eliminar, editar) son optimistas; las **poco frecuentes o estructurales** (`deleteProject`, `updateProject`) se mantienen pésimas (*pessimistic*), porque la latencia extra es imperceptible y sus modos de fallo son más caros de deshacer.
 
-### Authentication with Sanctum (Bearer tokens) in Nuxt
+### Autenticación con Sanctum (tokens Bearer) en Nuxt
 
-- The backend issues a **Sanctum personal access token**. Since the session is token-based (not cookie-session based), there is no CSRF surface: no `XSRF-TOKEN` cookie, no `csrf_token` field — requests are authorized purely through `Authorization: Bearer <token>`, injected by an Axios request interceptor in `useApi()`.
-- The token lives in a Nuxt **`useCookie`** rather than `localStorage`: cookies are readable during SSR and survive hard refreshes, so the session state is available on both server and client without a hydration mismatch. The same applies to the cached `auth_user` (`maxAge: 7 days`).
-- On boot, `fetchUser()` refreshes the profile in the background from the layout's `onMounted()`; a `401` clears both cookies, which automatically flips `isAuthenticated` (a `computed` over the token) and returns the UI to the anonymous state.
-- The auth-dependent navbar is wrapped in `ClientOnly`, and the root `/` page is a pure client-side router gate, to keep SSR markup and client markup in sync.
+- El backend emite un **personal access token de Sanctum**. Como la sesión se basa en token (no en cookie de sesión), no hay superficie de CSRF: ni cookie `XSRF-TOKEN` ni campo `csrf_token` — las peticiones se autorizan únicamente con `Authorization: Bearer <token>`, inyectado por un interceptor de peticiones de Axios en `useApi()`.
+- El token vive en un **`useCookie`** de Nuxt y no en `localStorage`: las cookies se pueden leer durante el SSR y sobreviven a un refresco fuerte, así el estado de sesión está disponible en servidor y cliente sin desajuste de hidratación. Lo mismo aplica al usuario cacheado en `auth_user` (`maxAge: 7 días`).
+- Al arrancar, `fetchUser()` refresca el perfil en segundo plano desde el `onMounted()` del layout; un `401` limpia ambas cookies, lo que cambia automáticamente `isAuthenticated` (un `computed` sobre el token) y devuelve la UI al estado anónimo.
+- El navbar dependiente de autentificación va envuelto en `ClientOnly` y la raíz `/` funciona como gate de rutas del lado del cliente, para mantener sincronizado el marcado de SSR y el del cliente.
 
-### Why Pinia, and that store shape
+### Por qué Pinia y esa forma de los stores
 
-- One **setup-style store per bounded context**: `auth`, `workspace`, `board`, `toast`, `confirm`. Each owns its state, its API calls and its derived state — components never call Axios directly, they dispatch store actions. That keeps the network layer swappable and the components dumb.
-- Derived state lives in the store as `computed`: `filteredColumns` is built from `searchQuery` + `filterPriority` + `sortBy` over a non-mutating copy, so filtering/sorting is **always reversible** (clear the inputs and the original order comes back) and never corrupts `columns`.
-- Cross-store needs are resolved *inside* the action (e.g. `boardStore.updateTask` pulls the assignee from `workspaceStore.activeWorkspace`) instead of importing stores at module level, which avoids circular dependencies.
+- Un **store estilo setup por contexto acotado**: `auth`, `workspace`, `board`, `toast`, `confirm`. Cada uno posee su estado, sus llamadas a la API y su estado derivado — los componentes nunca llaman a Axios directamente, ejecutan acciones del store. Así la capa de red se puede cambiar y los componentes se mantienen simples.
+- El estado derivado vive en el store como `computed`: `filteredColumns` se construye desde `searchQuery` + `filterPriority` + `sortBy` sobre una copia que no muta, por lo que filtrar/ordenar es **siempre reversible** (limpia los inputs y vuelve el orden original) y nunca corrompe `columns`.
+- Las necesidades entre stores se resuelven *dentro* de la acción (por ejemplo, `boardStore.updateTask` obtiene el responsable desde `workspaceStore.activeWorkspace`) en vez de importar stores a nivel de módulo, lo que evita dependencias circulares.
 
-### Challenges & next steps
+### Desafíos y próximos pasos
 
-- **Error handling centralized**: today a `401` is handled explicitly in `fetchUser()` and rollback errors are rethrown per action. The natural next step is a global Axios *response* interceptor that logs out on `401` and toasts every rolled-back optimistic operation.
-- **Response normalization**: the API returns `{ data }`, `{ project }`, `{ workspaces }` or a bare payload depending on the endpoint; the stores currently normalize with `response.data?.data || response.data`. A small typed adapter would remove that repetition.
-- **Route guards**: protection is client-side (root redirect + layout). Moving it to `definePageMeta({ middleware })` would enforce it during SSR as well.
-- **Token cookie hardening**: `useCookie('auth_token')` is readable by JS; flipping it to `httpOnly` requires moving the API calls behind an SSR proxy route.
+- **Manejo de errores centralizado**: hoy un `401` se atiende explícitamente en `fetchUser()` y los errores de rollback se relanzan acción por acción. El siguiente paso natural es un interceptor global de *respuestas* de Axios que cierre sesión ante un `401` y muestre un toast en cada operación optimista revertida.
+- **Normalización de respuestas**: la API devuelve `{ data }`, `{ project }`, `{ workspaces }` o el payload pelado según el endpoint; los stores hoy normalizan con `response.data?.data || response.data`. Un adaptador tipado pequeño eliminaría esa repetición.
+- **Guards de rutas**: la protección es del lado del cliente (redirect en la raíz + layout). Moverla a `definePageMeta({ middleware })` haría que también aplique durante el SSR.
+- **Endurecimiento de la cookie del token**: `useCookie('auth_token')` es legible desde JavaScript; pasarla a `httpOnly` exige mover las llamadas a la API detrás de una ruta proxy SSR.
 
-
-## 📂 Project Structure
+## 📂 Estructura del proyecto
 
 ```text
 kanban-saas-frontend/
 ├── app/
-│   ├── assets/       # Global styles and assets
-│   ├── components/   # Reusable UI components
-│   ├── composables/  # Shared logic and hooks
-│   ├── layouts/      # Page layouts (Default, Auth, etc.)
-│   ├── pages/        # Application routes
-│   ├── stores/       # Pinia state management
-│   ├── types/        # TypeScript interfaces
-│   └── app.vue       # Main entry point
-├── public/           # Static assets
-├── tests/            # Vitest unit & component tests
-├── nuxt.config.ts    # Nuxt configuration
-├── vitest.config.ts  # Vitest configuration
-└── package.json      # Dependencies and scripts
+│   ├── assets/       # Estilos y assets globales
+│   ├── components/   # Componentes reutilizables de UI
+│   ├── composables/  # Lógica y hooks compartidos
+│   ├── layouts/      # Layouts de la app (Default, Auth, etc.)
+│   ├── pages/        # Rutas de la aplicación
+│   ├── stores/       # Gestión de estado con Pinia
+│   ├── types/        # Interfaces de TypeScript
+│   └── app.vue       # Punto de entrada principal
+├── public/           # Assets estáticos
+├── tests/            # Tests unitarios y de componentes con Vitest
+├── nuxt.config.ts    # Configuración de Nuxt
+├── vitest.config.ts  # Configuración de Vitest
+└── package.json      # Dependencias y scripts
 ```
 
-## 🚀 Getting Started
+## 🚀 Puesta en marcha
 
-### Prerequisites
+### Requisitos previos
 
-- Node.js (v20 or higher)
+- Node.js (v20 o superior)
 - npm / pnpm / yarn
 
-### Installation
+### Instalación
 
-1. Clone the repository:
+1. Clona el repositorio:
    ```bash
    git clone https://github.com/aeam88/kanban-saas-frontend.git
    cd kanban-saas-frontend
    ```
 
-2. Install dependencies:
+2. Instala las dependencias:
    ```bash
    npm install
    ```
 
-3. Configure Environment Variables:
-   Create a `.env` file in the root directory:
+3. Configura las variables de entorno: crea un archivo `.env` en la raíz del proyecto:
    ```env
    NUXT_PUBLIC_API_BASE=http://localhost:8000/api
    ```
 
-### Development
+### Desarrollo
 
-Start the development server:
+Inicia el servidor de desarrollo:
 ```bash
 npm run dev
 ```
-The app will be available at `http://localhost:3000`.
+La app quedará disponible en `http://localhost:3000`.
 
-## 📦 Production
+## 📦 Producción
 
-Build the application for production:
+Compila la aplicación para producción:
 ```bash
 npm run build
 ```
 
-Preview the production build locally:
+Previsualiza la compilación de producción en local:
 ```bash
 npm run preview
 ```
 
 ## 🧪 Testing
 
-Unit and component tests run with [Vitest](https://vitest.dev/) on top of
-[@nuxt/test-utils](https://nuxt.com/docs/getting-started/testing), using the real
-Nuxt environment (auto-imports, aliases, components) and `happy-dom` as the DOM.
+Los tests unitarios y de componentes corren con [Vitest](https://vitest.dev/) sobre
+[@nuxt/test-utils](https://nuxt.com/docs/getting-started/testing), usando el entorno real
+de Nuxt (auto-imports, aliases, componentes) y `happy-dom` como DOM.
 
 ```bash
-npm test            # single run
-npm run test:watch  # watch mode
-npm run test:types  # type-check the suite (vue-tsc, strict mode)
+npm test            # corrida única
+npm run test:watch  # modo watch
+npm run test:types  # type-check del set de tests (vue-tsc, modo strict)
 ```
 
 ```text
 tests/
-├── tsconfig.json      # strict typing for tests (alias `~`, Nuxt auto-imports)
-├── setup.ts           # fresh Pinia instance before every test
-├── boardStore.spec.ts # optimistic UI: moves, rollbacks, filtering/sorting
-├── authStore.spec.ts  # login, session hydration, 401 handling, logout
-└── login.spec.ts      # login page behaviour (demo access, error feedback)
+├── tsconfig.json      # tipado strict de los tests (alias `~`, auto-imports de Nuxt)
+├── setup.ts           # instancia de Pinia limpia antes de cada test
+├── boardStore.spec.ts # UI optimista: movimientos, rollbacks, filtrado y orden
+├── authStore.spec.ts  # login, hidratación de sesión, manejo de 401, logout
+└── login.spec.ts      # comportamiento de la página de login (acceso demo, feedback de error)
 ```
 
-What is covered:
+Qué cubre:
 
-- **Optimistic UI**: the board updates immediately and the rollback path is asserted
-  against a rejected API call (board, column, task state must be restored).
-- **Auth**: token storage, `isAuthenticated`, background `fetchUser()` with `401`
-  cleanup, and a `logout()` that clears the session even when the API fails.
-- **UI**: the login page renders, the hidden demo-access key fills the form, and the
-  error alert appears when credentials are rejected.
+- **UI optimista**: el tablero se actualiza de inmediato y se verifica el rollback ante
+  una llamada a la API que falla (se debe restaurar el estado del tablero, la columna y la tarea).
+- **Autenticación**: guardado del token, `isAuthenticated`, `fetchUser()` en segundo plano con
+  limpieza ante un `401`, y un `logout()` que limpia la sesión aunque la API falle.
+- **UI**: la página de login renderiza, la llave oculta de acceso demo rellena el formulario
+  y la alerta de error aparece cuando rechazan las credenciales.
 
-API calls are isolated: `~/composables/useApi` is mocked per test file with
-`vi.mock`, so no test ever touches the network.
-
+Las llamadas a la API están aisladas: `~/composables/useApi` se mockea por archivo de test con
+`vi.mock`, así ningún test toca la red.
 
 ## 🎬 Video
 
 https://github.com/user-attachments/assets/8620ef56-0216-4100-9eeb-e636e7e0a9be
 
+## 📄 Licencia
 
+Código disponible para revisión; todos los derechos reservados.
 
-
-## 📄 License
-
-Code available for review; all rights reserved.
-
-The source code is shared solely for evaluation and review purposes. Copying,
-modification, deployment or distribution without the author's explicit consent
-is not permitted.
+El código fuente se comparte únicamente con fines de evaluación y revisión. No está autorizada
+su copia, modificación, despliegue ni distribución sin consentimiento expreso del autor.
